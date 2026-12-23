@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "library": "node scripts/build-library.ts",
     "levels": "node scripts/fetch-levels.ts",
-    "measure": "node scripts/measure.ts"
+    "measure": "node scripts/measure.ts",
+    "check-unicode": "node scripts/check-unicode.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

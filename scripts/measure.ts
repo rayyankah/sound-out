@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { ROOT, today } from './sources.ts';
 import { buildLibrary, bookStat, presetUnits, type Library, type Book, type RawLibrary } from '../src/engine/library.ts';
 import { unitKind } from '../src/engine/segment.ts';
+import { compare } from './check-unicode.ts';
 
 const median = (xs: number[]) => {
   if (!xs.length) return NaN;
@@ -150,6 +151,15 @@ for (const lang of ['bn', 'hi'] as const) {
   md.push(`| Most used first | ${ks.map((k) => curves.frequency[k] + '%').join(' | ')} |`);
   md.push(`| Greedy: unlock the most words next | ${ks.map((k) => curves.greedy[k] + '%').join(' | ')} |`);
   md.push('', 'The greedy order is within a point or two of "most used first". The big difference is between the chart and either of them.', '');
+  // Outside check of the splitter against Unicode's own grapheme rules (details: npm run check-unicode).
+  const u = compare(lang);
+  r.unicodeCheck = { words: u.words, agreeWords: u.agreeWords, share: Math.round(u.share * 10000) / 100, unicode: process.versions.unicode };
+  md.push(`Splitter check: our akshara boundaries match Unicode ${process.versions.unicode} grapheme clusters for ${u.agreeWords.toLocaleString('en')} of ${u.words.toLocaleString('en')} words (${r.unicodeCheck.share}%). Details in results/unicode-check.md.`, '');
+  // The simple alternative a teacher uses today: pick a book labelled Level 1.
+  const sw1 = lib.books.filter((b) => b.levelBy === 'StoryWeaver' && b.level === '1');
+  const ok1 = sw1.filter((b) => bookStat(lib, b, class1).share >= 0.9).length;
+  r.randomLevel1 = { books: sw1.length, at90: ok1 };
+  md.push(`For the End-of-Class-1 child, a StoryWeaver Level 1 book picked at random is at 90% or more ${ok1} times in ${sw1.length}. Every book on Sound Out's "easy now" and "with help" shelf is, by construction.`, '');
   results.languages[lang] = r;
 }
 

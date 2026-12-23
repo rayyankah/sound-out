@@ -113,6 +113,16 @@
      "60": 93.8,
      "80": 97.4
     }
+   },
+   "unicodeCheck": {
+    "words": 24003,
+    "agreeWords": 24001,
+    "share": 99.99,
+    "unicode": "16.0"
+   },
+   "randomLevel1": {
+    "books": 13,
+    "at90": 6
    }
   },
   "hi": {
@@ -236,6 +246,16 @@
      "60": 94.2,
      "80": 97.6
     }
+   },
+   "unicodeCheck": {
+    "words": 90605,
+    "agreeWords": 90587,
+    "share": 99.98,
+    "unicode": "16.0"
+   },
+   "randomLevel1": {
+    "books": 44,
+    "at90": 36
    }
   }
  }

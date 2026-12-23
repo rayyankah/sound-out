@@ -1,0 +1,65 @@
+{
+ "made": "2026-12-24",
+ "icu": "77.1",
+ "unicode": "16.0",
+ "languages": {
+  "bn": {
+   "words": 24003,
+   "agreeWords": 24001,
+   "types": 5132,
+   "typesAgree": 5130,
+   "examples": [
+    {
+     "word": "ঢ্ঁযাড়স",
+     "ours": "ঢ্ঁ|যা|ড়|স",
+     "unicode": "ঢ্ঁযা|ড়|স",
+     "count": 1
+    },
+    {
+     "word": "শ্‌শ্‌শ্‌",
+     "ours": "শ্‌শ্‌শ্‌",
+     "unicode": "শ্‌|শ্‌|শ্‌",
+     "count": 1
+    }
+   ]
+  },
+  "hi": {
+   "words": 90605,
+   "agreeWords": 90587,
+   "types": 8062,
+   "typesAgree": 8057,
+   "examples": [
+    {
+     "word": "ठुड्‌डी",
+     "ours": "ठु|ड्‌डी",
+     "unicode": "ठु|ड्‌|डी",
+     "count": 7
+    },
+    {
+     "word": "गड्‌डे",
+     "ours": "ग|ड्‌डे",
+     "unicode": "ग|ड्‌|डे",
+     "count": 4
+    },
+    {
+     "word": "गड्‌डा",
+     "ours": "ग|ड्‌डा",
+     "unicode": "ग|ड्‌|डा",
+     "count": 4
+    },
+    {
+     "word": "लड्‌डू",
+     "ours": "ल|ड्‌डू",
+     "unicode": "ल|ड्‌|डू",
+     "count": 2
+    },
+    {
+     "word": "गड्‌डाः",
+     "ours": "ग|ड्‌डाः",
+     "unicode": "ग|ड्‌|डाः",
+     "count": 1
+    }
+   ]
+  }
+ }
+}

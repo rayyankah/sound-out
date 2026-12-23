@@ -20,6 +20,6 @@ export interface Ctx {
 }
 
 export const SAMPLE = {
-  bn: { name: 'Mitu', book: 'pb-0064' },
-  hi: { name: 'Asha', book: 'pb-0064' },
+  bn: { name: 'Mitu', book: 'pb-0064', gloss: 'My Friends', friend: 'বন্ধু' },
+  hi: { name: 'Asha', book: 'pb-0064', gloss: 'My Friends', friend: 'दोस्त' },
 } as const;

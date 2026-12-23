@@ -77,6 +77,8 @@ p { margin: 0 0 0.8em; }
 .look { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr); gap: 20px; align-items: start; }
 .book-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 8px; }
 .book-title { font-size: 1.7rem; margin-bottom: 2px; }
+.gloss { font-family: var(--ui); font-weight: 400; font-size: 1rem; color: var(--muted); }
+.parts { font-weight: 400; color: var(--muted); }
 .book-tools { display: flex; gap: 8px; flex-wrap: wrap; }
 .book-pick { min-height: 44px; max-width: 280px; border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; font: inherit; font-size: 0.95rem; background: var(--card); }
 .page-text { font-family: var(--serif); font-size: 1.9rem; line-height: 1.85; padding: 6px 4px 8px; white-space: pre-wrap; }

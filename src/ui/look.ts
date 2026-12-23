@@ -4,7 +4,7 @@ import type { Ctx } from '../ctx.ts';
 import { SAMPLE } from '../ctx.ts';
 import { bookStat, shelf, pastedBook, type Book } from '../engine/library.ts';
 import { detectLang } from '../engine/scripts.ts';
-import { unitLabel, unitName } from '../engine/segment.ts';
+import { joinedParts, unitKind, unitLabel, unitName } from '../engine/segment.ts';
 import { pageEl, unitChip, openWord } from './words.ts';
 
 const BAND_TEXT = { easy: 'Easy now: 95% or more', help: 'With help: 90 to 94%', notyet: 'Too hard for now: under 90%' } as const;
@@ -88,7 +88,12 @@ export function lookView(ctx: Ctx, bookId?: string, pageNo = 1): HTMLElement {
             'li',
             null,
             unitChip(ctx, u, { big: true }),
-            h('div', { class: 'blk-text' }, h('strong', null, unitName(u, s)), h('span', { class: 'muted' }, `stops ${count} word${count === 1 ? '' : 's'} in this book`)),
+            h(
+              'div',
+              { class: 'blk-text' },
+              h('strong', null, unitName(u, s), unitKind(u) === 'joined' ? h('span', { class: 'parts', lang: ctx.lang }, ` ${joinedParts(u, s).join(' + ')}`) : null),
+              h('span', { class: 'muted' }, `stops ${count} word${count === 1 ? '' : 's'} in this book`),
+            ),
             h('button', {
               class: 'btn',
               type: 'button',
@@ -113,13 +118,20 @@ export function lookView(ctx: Ctx, bookId?: string, pageNo = 1): HTMLElement {
   const lower = h('section', { class: 'card only-narrow' }, blockHead.cloneNode(true), blockList.cloneNode(true), shelfLine.cloneNode(true));
   // The cloned buttons need their own handlers.
   lower.querySelectorAll('.blockers .btn').forEach((btn, i) => btn.addEventListener('click', () => ctx.update(`Learned ${unitLabel(blockers[i][0], s)}`, (ch) => ch.known.push(blockers[i][0]))));
+  const l1 = ctx.measure?.languages?.[ctx.lang]?.levels?.['StoryWeaver 1'];
+  const l3 = ctx.measure?.languages?.[ctx.lang]?.levels?.['StoryWeaver 3'];
+  const fact =
+    l1 && l3
+      ? ` In the ${l1.books} ${s.language} books StoryWeaver labels Level 1, the median book has ${l1.joinedMedian}% of words with a joined letter${ctx.lang === 'bn' ? `, as many as at Level 3 (${l3.joinedMedian}%)` : ` (Level 3: ${l3.joinedMedian}%)`}.`
+      : '';
   const intro =
     ctx.child.sample && book.id === SAMPLE[ctx.lang].book
       ? h(
           'p',
           { class: 'intro' },
-          h('strong', null, 'Reading levels count words, not the joined letters a child hasn’t learned yet. '),
-          `This is a Level 1 book as ${name}, a made-up child at the end of Class 1, meets it. Press “Knows it now” to teach ${name} a sign, and watch the book change.`,
+          h('strong', null, 'Reading levels count words, not the joined letters a child hasn’t learned yet.'),
+          fact,
+          ` Below is “${SAMPLE[ctx.lang].gloss}”, a Level 1 book, as ${name} meets it. ${name} is a made-up child at the end of Class 1 who knows every letter and vowel sign. Press “Knows it now” to teach ${name} a sign.`,
         )
       : null;
 
@@ -129,7 +141,12 @@ export function lookView(ctx: Ctx, bookId?: string, pageNo = 1): HTMLElement {
     h(
       'div',
       { class: 'book-head' },
-      h('div', null, h('h2', { class: 'book-title', lang: ctx.lang }, book.title), h('p', { class: 'muted small' }, [levelText(book), book.origin, book.licence].filter(Boolean).join(' · '))),
+      h(
+        'div',
+        null,
+        h('h2', { class: 'book-title' }, h('span', { lang: ctx.lang }, book.title), book.id === SAMPLE[ctx.lang].book ? h('span', { class: 'gloss' }, ` (${SAMPLE[ctx.lang].gloss})`) : null),
+        h('p', { class: 'muted small' }, [levelText(book), book.origin, book.licence].filter(Boolean).join(' · ')),
+      ),
       h('div', { class: 'book-tools' }, picker, h('button', { class: 'btn ghost', type: 'button', onclick: () => openPaste(ctx) }, 'Check your own text')),
     ),
     pages,

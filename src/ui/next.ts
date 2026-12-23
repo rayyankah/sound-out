@@ -2,7 +2,7 @@
 import { h } from './dom.ts';
 import type { Ctx } from '../ctx.ts';
 import { shelf, suggestNext, type Suggestion } from '../engine/library.ts';
-import { unitKind, unitLabel, unitName } from '../engine/segment.ts';
+import { joinedParts, unitKind, unitLabel, unitName } from '../engine/segment.ts';
 import { unitChip } from './words.ts';
 
 let scope: 'next' | 'all' | string = 'next';
@@ -51,7 +51,13 @@ export function nextView(ctx: Ctx): HTMLElement {
       h(
         'div',
         { class: 'sug-body' },
-        h('p', { class: 'sug-title' }, h('strong', null, unitName(s.unit, lib.script)), ` · ${s.words} more word${s.words === 1 ? '' : 's'} ${name} can sound out`),
+        h(
+          'p',
+          { class: 'sug-title' },
+          h('strong', null, unitName(s.unit, lib.script)),
+          unitKind(s.unit) === 'joined' ? h('span', { class: 'parts', lang: ctx.lang }, ` ${joinedParts(s.unit, lib.script).join(' + ')}`) : null,
+          ` · ${s.words} more word${s.words === 1 ? '' : 's'} ${name} can sound out`,
+        ),
         h('p', { class: 'muted small' }, s.booksUp ? `${s.booksUp} book${s.booksUp === 1 ? '' : 's'} move up a band.` : 'No book changes band yet.', ` Words like: `, h('span', { lang: ctx.lang, class: 'eg' }, s.examples.join(' · '))),
       ),
       h('button', { class: 'btn' + (i === 0 ? '' : ' ghost'), type: 'button', onclick: () => ctx.go(`#/practise/${encodeURIComponent(s.unit)}`) }, 'Make a practice card'),

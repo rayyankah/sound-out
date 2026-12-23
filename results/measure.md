@@ -29,6 +29,10 @@ Teaching order: share of words a child can sound out after the first N signs (or
 
 The greedy order is within a point or two of "most used first". The big difference is between the chart and either of them.
 
+Splitter check: our akshara boundaries match Unicode 16.0 grapheme clusters for 24,001 of 24,003 words (99.99%). Details in results/unicode-check.md.
+
+For the End-of-Class-1 child, a StoryWeaver Level 1 book picked at random is at 90% or more 6 times in 13. Every book on Sound Out's "easy now" and "with help" shelf is, by construction.
+
 ## Hindi
 
 177 books, 90,605 words. 8.1% of words have a joined letter or a ra/ya sign. 167 different ones appear.
@@ -56,4 +60,8 @@ Teaching order: share of words a child can sound out after the first N signs (or
 | Greedy: unlock the most words next | 17.7% | 42.8% | 66.1% | 83.3% | 90.4% | 94.2% | 97.6% |
 
 The greedy order is within a point or two of "most used first". The big difference is between the chart and either of them.
+
+Splitter check: our akshara boundaries match Unicode 16.0 grapheme clusters for 90,587 of 90,605 words (99.98%). Details in results/unicode-check.md.
+
+For the End-of-Class-1 child, a StoryWeaver Level 1 book picked at random is at 90% or more 36 times in 44. Every book on Sound Out's "easy now" and "with help" shelf is, by construction.
 

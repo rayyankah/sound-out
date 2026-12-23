@@ -92,6 +92,26 @@ export function evidenceView(ctx: Ctx): HTMLElement {
         h('p', { class: 'muted small' }, `After 30 signs: chart ${t.chart[30]}%, most used ${t.frequency[30]}%, greedy ${t.greedy[30]}%. The order is learned on half the books and tested on the other half, both ways. Greedy beats "most used" by under two points, so we do not claim a better global order.`),
       ),
     ),
+    h(
+      'section',
+      { class: 'card two' },
+      h(
+        'div',
+        null,
+        h('h3', null, 'Against the simple way: pick a Level 1 book'),
+        L.randomLevel1
+          ? h('p', null, `For a child at the end of Class 1, a StoryWeaver Level 1 ${name} book picked at random is at 90% or more `, h('strong', null, `${L.randomLevel1.at90} times in ${L.randomLevel1.books}`), `. Sound Out lists ${L.class1Shelf.at90} of the ${L.books} books that are, whatever their label.`)
+          : null,
+      ),
+      h(
+        'div',
+        null,
+        h('h3', null, 'Is the splitting right?'),
+        L.unicodeCheck
+          ? h('p', null, `Our split of every word into aksharas was compared with the Unicode standard's own rules (Unicode ${L.unicodeCheck.unicode}, which keeps joined letters together). They match for `, h('strong', null, `${L.unicodeCheck.agreeWords.toLocaleString('en')} of ${L.unicodeCheck.words.toLocaleString('en')} words (${L.unicodeCheck.share}%)`), '. Every difference is listed in results/unicode-check.md.')
+          : null,
+      ),
+    ),
     h('section', { class: 'card' }, h('h3', null, 'Every level, Pratham Books (StoryWeaver levels)'), table('StoryWeaver'), h('h3', null, 'African Storybook translations (Global Storybooks levels)'), table('Global Storybooks')),
     h(
       'section',

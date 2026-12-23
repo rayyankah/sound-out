@@ -98,3 +98,13 @@ describe('the real library', () => {
     });
   }
 });
+
+describe('outside check against Unicode grapheme rules', () => {
+  it('our akshara boundaries match Intl.Segmenter for at least 99.9% of words', async () => {
+    const { compare } = await import('../scripts/check-unicode.ts');
+    for (const lang of ['bn', 'hi'] as const) {
+      const r = compare(lang);
+      expect(r.share).toBeGreaterThan(0.999);
+    }
+  });
+});
