@@ -1,0 +1,703 @@
+{
+ "fetched": "2026-12-24",
+ "pratham": {
+  "bn": {
+   "0048_aamaar-baadi.md": {
+    "level": "1",
+    "slug": "323-aamaar-baadi"
+   },
+   "0002_mota-rajaar-kukur.md": {
+    "level": "1",
+    "slug": "13-mota-rajaar-kukur"
+   },
+   "0063_khelar-shomoy.md": {
+    "level": "1",
+    "slug": "340-khelar-shomoy"
+   },
+   "0001_ektukhani-hashi.md": {
+    "level": "1",
+    "slug": "6-ektukhani-hashi"
+   },
+   "0064_aamar-bondhura.md": {
+    "level": "1",
+    "slug": "344-aamar-bondhura"
+   },
+   "0046_aaloo-maaloo-kaaloo.md": {
+    "level": "1",
+    "slug": "281-aaloo-maaloo-kaaloo"
+   },
+   "0009_shushilar-alpona.md": {
+    "level": "1",
+    "slug": "445-shushilar-alpona"
+   },
+   "0104_aamaar-bat-kothaye.md": {
+    "level": "1",
+    "slug": "871-aamaar-bat-kothaye"
+   },
+   "0074_dushtu-naa-bhaalo.md": {
+    "level": "1",
+    "slug": "474-dushtu-naa-bhaalo"
+   },
+   "0022_chotpotey-shona.md": {
+    "level": "1",
+    "slug": "300-chotpotey-shona"
+   },
+   "0005_ekhon-noye-ekhon-noye.md": {
+    "level": "1",
+    "slug": "441-ekhon-noye-ekhon-noye"
+   },
+   "0021_jhik-jhik-jhik.md": {
+    "level": "1",
+    "slug": "349-jhik-jhik-jhik"
+   },
+   "0115_aami-shahajya-korte-pari.md": {
+    "level": "1",
+    "slug": "300988-i-can-help"
+   },
+   "0029_baadi-phera.md": {
+    "level": "2",
+    "slug": "541-baadi-phera"
+   },
+   "0432_babar-muchchu.md": {
+    "level": "2",
+    "slug": "248-babar-muchchu"
+   },
+   "0015_garam-cha-aar-ushno-kombol.md": {
+    "level": "2",
+    "slug": "226-garam-cha-aar-ushno-kombol"
+   },
+   "0028_biye-badi-jawa.md": {
+    "level": "2",
+    "slug": "537-biye-badi-jawa"
+   },
+   "0017_mayur-aar-muchmuche-boda.md": {
+    "level": "2",
+    "slug": "605-mayur-aar-muchmuche-boda"
+   },
+   "0433_gach.md": {
+    "level": "2",
+    "slug": "451-gach"
+   },
+   "0101_aakaashe-odaar-moja.md": {
+    "level": "2",
+    "slug": "843-aakaashe-odaar-moja"
+   },
+   "0023_ektu-ektu-korey.md": {
+    "level": "2",
+    "slug": "242-ektu-ektu-korey"
+   },
+   "0061_ghol-icecream-na-faluda.md": {
+    "level": "2",
+    "slug": "498-ghol-icecream-na-faluda"
+   },
+   "0075_gullir-shob-jinisher-baxo.md": {
+    "level": "2",
+    "slug": "492-gullir-shob-jinisher-baxo"
+   },
+   "0121_saboo-aar-jojo.md": {
+    "level": "2",
+    "slug": "1023-saboo-aar-jojo"
+   },
+   "0003_bayu-paban.md": {
+    "level": "2",
+    "slug": "433-bayu-paban"
+   },
+   "0094_boi-kintey-jawa.md": {
+    "level": "2",
+    "slug": "763-boi-kintey-jawa"
+   },
+   "0102_rumniya.md": {
+    "level": "2",
+    "slug": "851-rumniya"
+   },
+   "0038_aamaar-balbadi.md": {
+    "level": "2",
+    "slug": "616-aamaar-balbadi"
+   },
+   "0140_sob-oi-beral-tar-dosh.md": {
+    "level": "2",
+    "slug": "2005-sob-oi-beral-tar-dosh"
+   },
+   "0151_ammur-kukurer-chhana.md": {
+    "level": "2",
+    "slug": "1863-ammur-kukurer-chhana"
+   },
+   "0167_didi-ebong-or-rongin-dhan.md": {
+    "level": "2",
+    "slug": "1986-didi-ebong-or-rongin-dhan"
+   },
+   "0360_reeti-aar-mithu.md": {
+    "level": "3",
+    "slug": "5035-reeti-aar-mithu"
+   },
+   "0095_shobhini-aar-dida.md": {
+    "level": "3",
+    "slug": "772-shobhini-aar-dida"
+   },
+   "0397_jadob-aar-taar-gaachher-jaayga.md": {
+    "level": "3",
+    "slug": "5097-jadob-aar-taar-gaachher-jaayga"
+   },
+   "0076_bishaalkaay-paplu.md": {
+    "level": "3",
+    "slug": "657-bishaalkaay-paplu"
+   },
+   "0377_dum-dumadum-biryani.md": {
+    "level": "3",
+    "slug": "4986-dum-dumadum-biryani"
+   },
+   "0299_toothpaste-ki-kore-tuber-bhetor-dhoke.md": {
+    "level": "3",
+    "slug": "3688-toothpaste-ki-kore-tuber-bhetor-dhoke"
+   }
+  },
+  "hi": {
+   "0020_skool-ka-pehla-din.md": {
+    "level": "1",
+    "slug": "99-skool-ka-pehla-din"
+   },
+   "0046_aaloo-maaloo-kaaloo.md": {
+    "level": "1",
+    "slug": "195-aaloo-maaloo-kaaloo"
+   },
+   "0048_mera-ghar.md": {
+    "level": "1",
+    "slug": "206-mera-ghar"
+   },
+   "0062_bheema-gadha.md": {
+    "level": "1",
+    "slug": "331-bheema-gadha"
+   },
+   "0069_laal-barsaati.md": {
+    "level": "1",
+    "slug": "370-laal-barsaati"
+   },
+   "0052_nanhe-madadgaar.md": {
+    "level": "1",
+    "slug": "444-nanhe-madadgaar"
+   },
+   "0047_bunty-and-bubbly.md": {
+    "level": "1",
+    "slug": "203-bunty-aur-bubbly"
+   },
+   "0001_veh-hans-diyaa.md": {
+    "level": "1",
+    "slug": "1-veh-hans-diyaa"
+   },
+   "0064_mere-dost.md": {
+    "level": "1",
+    "slug": "342-mere-dost"
+   },
+   "0103_main-bahut-kuch-bana-sakta-hoon.md": {
+    "level": "1",
+    "slug": "42656-main-bahut-kuch-bana-sakta-hoon"
+   },
+   "0002_mota-raja-dubla-kutta.md": {
+    "level": "1",
+    "slug": "8-mota-raja-dubla-kutta"
+   },
+   "0053_chand-ka-tohfa.md": {
+    "level": "1",
+    "slug": "235-chand-ka-tohfa"
+   },
+   "0108_raja-ka-dard.md": {
+    "level": "1",
+    "slug": "926-raja-ka-dard"
+   },
+   "0067_khoya-paaya.md": {
+    "level": "1",
+    "slug": "357-khoya-paaya"
+   },
+   "0066_meri-car.md": {
+    "level": "1",
+    "slug": "420-meri-car"
+   },
+   "0005_abhi-nahin-abhi-nahin.md": {
+    "level": "1",
+    "slug": "34-abhi-nahin-abhi-nahin"
+   },
+   "0071_kudarat-ke-rang.md": {
+    "level": "1",
+    "slug": "410-kudarat-ke-rang"
+   },
+   "0126_busy-ants-kaamkaaji-cheentiyaan.md": {
+    "level": "1",
+    "slug": "15540-kaamkaaji-cheentiyaan"
+   },
+   "0021_chhuk-chhuk-chhak.md": {
+    "level": "1",
+    "slug": "101-chhuk-chhuk-chhak"
+   },
+   "0009_susheela-ke-kolam.md": {
+    "level": "1",
+    "slug": "55-susheela-ke-kolam"
+   },
+   "0063_khel-khel-mein.md": {
+    "level": "1",
+    "slug": "335-khel-khel-mein"
+   },
+   "0033_suraj-aur-sher-singh.md": {
+    "level": "1",
+    "slug": "265-suraj-aur-sher-singh"
+   },
+   "0041_yeh-main-hoon.md": {
+    "level": "1",
+    "slug": "183-yeh-main-hoon"
+   },
+   "0030_timmy-aur-pepe.md": {
+    "level": "1",
+    "slug": "151-timmy-aur-pepe"
+   },
+   "0031_choon-choon.md": {
+    "level": "1",
+    "slug": "154-choon-choon"
+   },
+   "0129_naughty-dog-natkhat-kutta.md": {
+    "level": "1",
+    "slug": "12568-natkhat-kutta"
+   },
+   "0018_gol-gol-goloo.md": {
+    "level": "1",
+    "slug": "91-gol-gol-goloo"
+   },
+   "0100_main-chad-sakta-hoon.md": {
+    "level": "1",
+    "slug": "254395-main-chadh-sakata-hoon"
+   },
+   "0054_mujhe-school-nahin-jaana.md": {
+    "level": "1",
+    "slug": "251-mujhe-school-nahin-jaana"
+   },
+   "0098_kachua-aur-khargosh.md": {
+    "level": "1",
+    "slug": "202327-kachua-aur-khargosh"
+   },
+   "0022_sona-sayaani.md": {
+    "level": "1",
+    "slug": "106-sona-sayaani"
+   },
+   "0118_kyon-bhai-kyon.md": {
+    "level": "1",
+    "slug": "992-kyon-bhai-kyon"
+   },
+   "0104_mera-bat-kahan-hai.md": {
+    "level": "1",
+    "slug": "869-mera-bat-kahan-hai"
+   },
+   "0125_meri-saheli.md": {
+    "level": "1",
+    "slug": "242571-meri-saheli"
+   },
+   "0055_kuch-seedha-kuch-ghunghraala.md": {
+    "level": "1",
+    "slug": "255-kuch-seedha-kuch-ghunghraala"
+   },
+   "0026_aap-kya-kar-sakte-hain.md": {
+    "level": "1",
+    "slug": "138-aap-kya-kar-sakte-hain"
+   },
+   "0059_main-aur-meri-billo.md": {
+    "level": "1",
+    "slug": "277-main-aur-meri-billo"
+   },
+   "0128_noisy-crows-karkash-kauve.md": {
+    "level": "1",
+    "slug": "166119-karkash-kauve"
+   },
+   "0245_chunnu-munnu.md": {
+    "level": "1",
+    "slug": "2779-chunnu-munnu-ka-nahana"
+   },
+   "0156_subhami-kaa-parivar.md": {
+    "level": "1",
+    "slug": "1798-subhami-kaa-parivar"
+   },
+   "0244_jab-hava-chali.md": {
+    "level": "1",
+    "slug": "2768-jab-hava-chali"
+   },
+   "0406_thodi-si-madad.md": {
+    "level": "1",
+    "slug": "495256-little-help"
+   },
+   "0115_main-madad-kar-sakti-hoon.md": {
+    "level": "1",
+    "slug": "225409-main-madad-kar-sakati-hun"
+   },
+   "0335_bhaloo-ka-safar.md": {
+    "level": "1",
+    "slug": "4063-bhaloo-ka-safar"
+   },
+   "0167_didi-ka-rang-biranga-khazaana.md": {
+    "level": "2",
+    "slug": "1910-didi-ka-rang-biranga-khazaana"
+   },
+   "0050_kahani-kelon-ki.md": {
+    "level": "2",
+    "slug": "393-kahani-kelon-ki"
+   },
+   "0078_kabadiwala.md": {
+    "level": "2",
+    "slug": "634-kabadiwala"
+   },
+   "0037_jungle-ka-school.md": {
+    "level": "2",
+    "slug": "175-jungle-ka-school"
+   },
+   "0036_kya-dekhti-hai-anu.md": {
+    "level": "2",
+    "slug": "170-kya-dekhti-hai-anu"
+   },
+   "0139_nirali-dadi.md": {
+    "level": "2",
+    "slug": "1277-nirali-dadi"
+   },
+   "0432_papa-ki-moochhain.md": {
+    "level": "2",
+    "slug": "133-papa-ki-moochhain"
+   },
+   "0060_salaana-baal-kataai-diwas.md": {
+    "level": "2",
+    "slug": "284-salaana-baal-kataai-diwas"
+   },
+   "0024_hansna-mana-hai.md": {
+    "level": "2",
+    "slug": "123-hansna-mana-hai"
+   },
+   "0123_mere-palang-ke-neeche.md": {
+    "level": "2",
+    "slug": "15550-mere-palang-ke-neeche"
+   },
+   "0087_barsaa-baadal.md": {
+    "level": "2",
+    "slug": "695-barsaa-baadal"
+   },
+   "0056_so-jao-tinku.md": {
+    "level": "2",
+    "slug": "259-so-jao-tinku"
+   },
+   "0096_samira-gayee-baazar.md": {
+    "level": "2",
+    "slug": "812-samira-gayee-baazar"
+   },
+   "0013_jui-mausi-ki-beti.md": {
+    "level": "2",
+    "slug": "78-jui-mausi-ki-beti"
+   },
+   "0017_garje-baadal-naache-mor.md": {
+    "level": "2",
+    "slug": "231-garje-baadal-naache-mor"
+   },
+   "0124_nani-ki-ainak.md": {
+    "level": "2",
+    "slug": "1037-nani-ki-ainak"
+   },
+   "0094_chalo-kitaben-kharidane.md": {
+    "level": "2",
+    "slug": "760-chalo-kitaben-kharidane"
+   },
+   "0107_yeh-bhi-koi-khana-hai.md": {
+    "level": "2",
+    "slug": "922-yeh-bhi-koi-khana-hai"
+   },
+   "0032_kaagaz-ka-jaadoo.md": {
+    "level": "2",
+    "slug": "157-kaagaz-ka-jaadoo"
+   },
+   "0035_kaagbhagodon-ki-parade.md": {
+    "level": "2",
+    "slug": "552-kaagbhagodon-ki-parade"
+   },
+   "0113_ulat-palat.md": {
+    "level": "2",
+    "slug": "958-ulat-palat"
+   },
+   "0140_sab-uss-billi-ki-galti-hai.md": {
+    "level": "2",
+    "slug": "1457-sab-uss-billi-ki-galti-hai"
+   },
+   "0044_rama-ke-taare.md": {
+    "level": "2",
+    "slug": "580-rama-ke-taare"
+   },
+   "0028_chacha-ki-shadi.md": {
+    "level": "2",
+    "slug": "142-chacha-ki-shadi"
+   },
+   "0029_ghar-jana-hai.md": {
+    "level": "2",
+    "slug": "146-ghar-jana-hai"
+   },
+   "0034_veeru-ka-circus.md": {
+    "level": "2",
+    "slug": "164-veeru-ka-circus"
+   },
+   "0065_khushi.md": {
+    "level": "2",
+    "slug": "345-khushi"
+   },
+   "0099_uunt-chalala-bhai-uunt-chalala.md": {
+    "level": "2",
+    "slug": "819-uunt-chalala-bhai-uunt-chalala"
+   },
+   "0057_ritu-ki-lambi-chitthi.md": {
+    "level": "2",
+    "slug": "271-ritu-ki-lambi-chitthi"
+   },
+   "0049_kaka-aur-munni.md": {
+    "level": "2",
+    "slug": "593-kaka-aur-munni"
+   },
+   "0010_pehelwaan-ji.md": {
+    "level": "2",
+    "slug": "60-pehelwaan-ji"
+   },
+   "0007_listen-to-my-body.md": {
+    "level": "2",
+    "slug": "47-chup-meri-naak-kucch-keh-rahi-hai"
+   },
+   "0119_pehalwan-ji-ka-khel.md": {
+    "level": "2",
+    "slug": "996-pehalwan-ji-ka-khel"
+   },
+   "0016_chaandni-mein-garam-kheer.md": {
+    "level": "2",
+    "slug": "478-chaandni-mein-garam-kheer"
+   },
+   "0091_nauka-ki-sair.md": {
+    "level": "2",
+    "slug": "724-nauka-ki-sair"
+   },
+   "0003_hawa.md": {
+    "level": "2",
+    "slug": "211-hawa"
+   },
+   "0061_lassi-ya-falooda.md": {
+    "level": "2",
+    "slug": "481-lassi-ya-falooda"
+   },
+   "0101_udate-udate.md": {
+    "level": "2",
+    "slug": "840-udate-udate"
+   },
+   "0431_gainda-bhaga.md": {
+    "level": "2",
+    "slug": "303-gainda-bhaga"
+   },
+   "0149_kahan-gaya-gogo.md": {
+    "level": "2",
+    "slug": "1589-kahan-gaya-gogo"
+   },
+   "0121_saboo-aur-jojo.md": {
+    "level": "2",
+    "slug": "1018-saboo-aur-jojo"
+   },
+   "0102_rumniya.md": {
+    "level": "2",
+    "slug": "848-rumniya"
+   },
+   "0110_sona-badi-sayani.md": {
+    "level": "2",
+    "slug": "943-sona-badi-sayani"
+   },
+   "0070_baani.md": {
+    "level": "2",
+    "slug": "426-baani"
+   },
+   "0038_hamaari-balwadi.md": {
+    "level": "2",
+    "slug": "177-hamaari-balwadi"
+   },
+   "0088_udan-chhu-palna.md": {
+    "level": "2",
+    "slug": "703-udan-chhu-palna"
+   },
+   "0012_sabkuch-naya-dikta-hai.md": {
+    "level": "2",
+    "slug": "1895-sabkuch-naya-dikta-hai"
+   },
+   "0190_jaasoos-kaushik.md": {
+    "level": "2",
+    "slug": "2269-jaasoos-kaushik"
+   },
+   "0045_aaj-kya-pahnun.md": {
+    "level": "2",
+    "slug": "2934-aaj-kya-pahnun"
+   },
+   "0151_ammu-ka-pilla.md": {
+    "level": "2",
+    "slug": "1670-ammu-ka-pilla"
+   },
+   "0117_tak-tak.md": {
+    "level": "3",
+    "slug": "987-tak-tak"
+   },
+   "0068_udne-wala-auto.md": {
+    "level": "3",
+    "slug": "361-udne-wala-auto"
+   },
+   "0089_mehnat-ka-mantra.md": {
+    "level": "3",
+    "slug": "707-mehnat-ka-mantra"
+   },
+   "0081_kauva-ke-rishtedar.md": {
+    "level": "3",
+    "slug": "653-kauva-ke-rishtedar"
+   },
+   "0397_jadav-ka-jungle.md": {
+    "level": "3",
+    "slug": "435655-jadav-ka-jungle"
+   },
+   "0377_dum-duma-dum-biryani.md": {
+    "level": "3",
+    "slug": "4949-dum-duma-dum-biryani"
+   },
+   "0360_reeti-aur-mithu.md": {
+    "level": "3",
+    "slug": "4942-reeti-aur-mithu"
+   },
+   "0083_muft-ke-teen.md": {
+    "level": "3",
+    "slug": "665-muft-ke-teen"
+   },
+   "0134_pishi-phansi-toofan-mein.md": {
+    "level": "3",
+    "slug": "1206-pishi-phansi-toofan-mein"
+   },
+   "0348_hawaijahaz-kaise-udate-hain.md": {
+    "level": "3",
+    "slug": "4329-hawaijahaz-kaise-udate-hain"
+   },
+   "0025_lapta-balla.md": {
+    "level": "3",
+    "slug": "244-lapta-balla"
+   },
+   "0136_taron-ke-niche-tara.md": {
+    "level": "3",
+    "slug": "1220-taron-ke-niche-tara"
+   },
+   "0077_paplu-rakshas.md": {
+    "level": "3",
+    "slug": "629-paplu-rakshas"
+   },
+   "0122_sabse-pahla-ghar.md": {
+    "level": "3",
+    "slug": "1025-sabse-pahla-ghar"
+   },
+   "0086_machhli-ne-samachar-sune.md": {
+    "level": "3",
+    "slug": "692-machhli-ne-samachar-sune"
+   },
+   "0082_gura-ka-lakadhara.md": {
+    "level": "3",
+    "slug": "661-gura-ka-lakadhara"
+   },
+   "0352_aao-beej-batoren.md": {
+    "level": "3",
+    "slug": "4408-aao-beej-batoren"
+   },
+   "0006_moru-ek-paheli.md": {
+    "level": "3",
+    "slug": "604-moru-ek-paheli"
+   },
+   "0040_didi-didi-baadal-kyon-garajte-hain.md": {
+    "level": "3",
+    "slug": "381-didi-didi-baadal-kyon-garajte-hain"
+   },
+   "0388_kahan-gaye-galon-ke-gaddhe.md": {
+    "level": "3",
+    "slug": "5037-kahan-gaye-galon-ke-gaddhe"
+   },
+   "0092_gauraya-aur-amrood.md": {
+    "level": "3",
+    "slug": "750-gauraya-aur-amrood"
+   },
+   "0131_vishaalkay-ek-pankh-gajpakshi.md": {
+    "level": "3",
+    "slug": "1102-vishaalkay-ek-pankh-gajpakshi"
+   },
+   "0095_shobhini-aur-naani.md": {
+    "level": "3",
+    "slug": "767-shobhini-aur-naani"
+   },
+   "0043_didi-didi-cheezein-upar-kyon-nahin-girti-hain.md": {
+    "level": "3",
+    "slug": "388-didi-didi-cheezein-upar-kyon-nahin-girti-hain"
+   },
+   "0042_didi-didi-aakash-ka-rang-neela-kyon-hai.md": {
+    "level": "3",
+    "slug": "385-didi-didi-aakash-ka-rang-neela-kyon-hai"
+   },
+   "0410_world-wide-web-ke-andar.md": {
+    "level": "3",
+    "slug": "5404-world-wide-web-ke-andar"
+   },
+   "0027_masala-chai.md": {
+    "level": "4",
+    "slug": "529-masala-chai"
+   },
+   "0093_swatantrata-ki-ore.md": {
+    "level": "4",
+    "slug": "804-swatantrata-ki-ore"
+   },
+   "0090_raza-aur-badshah.md": {
+    "level": "4",
+    "slug": "711-raza-aur-badshah"
+   },
+   "0380_devi-ka-dost-bonda.md": {
+    "level": "4",
+    "slug": "5047-devi-ka-dost-bonda"
+   },
+   "0395_chhote-mani-ki-uljhan-badi.md": {
+    "level": "4",
+    "slug": "5272-chhote-mani-ki-uljhan-badi"
+   },
+   "0058_lal-pal-ka-jahaz.md": {
+    "level": "4",
+    "slug": "273-lal-pal-ka-jahaz"
+   }
+  }
+ },
+ "asp": {
+  "0087": "1",
+  "0327": "1",
+  "0030": "1",
+  "0302": "1",
+  "0156": "1",
+  "0002": "1",
+  "0003": "1",
+  "0120": "1",
+  "0271": "1",
+  "0231": "1",
+  "0129": "1",
+  "0067": "1",
+  "0008": "1",
+  "0009": "1",
+  "0112": "1",
+  "0111": "2",
+  "0337": "2",
+  "0210": "2",
+  "0296": "2",
+  "0027": "2",
+  "0342": "2",
+  "0089": "2",
+  "0234": "2",
+  "0001": "2",
+  "0095": "2",
+  "0004": "2",
+  "0201": "3",
+  "0006": "3",
+  "0110": "3",
+  "0158": "3",
+  "0324": "3",
+  "0141": "3",
+  "0066": "3",
+  "0315": "3",
+  "0291": "4",
+  "0072": "4",
+  "0294": "4",
+  "0243": "4",
+  "0052": "5",
+  "0262": "5"
+ }
+}

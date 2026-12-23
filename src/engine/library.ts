@@ -1,0 +1,372 @@
+// The book library and every question the app asks of it.
+// Everything here is plain counting. No model decides anything.
+import { SCRIPTS, type Lang, type ScriptInfo } from './scripts.ts';
+import { type Akshara, normalize, segmentWord, tokenize, unitKind } from './segment.ts';
+
+export interface RawBook {
+  id: string;
+  title: string;
+  level: string | null;
+  levelBy: string | null;
+  origin: string;
+  credits: string;
+  licence: string;
+  url: string;
+  pages: string[];
+}
+
+export interface RawLibrary {
+  lang: Lang;
+  built: string;
+  sources: { name: string; repo: string; commit: string }[];
+  levelsFetched: string;
+  books: RawBook[];
+}
+
+export interface PageSeg {
+  text: string;
+  type: number; // index into Library.types, or -1 for spaces and punctuation
+}
+
+export interface Book extends RawBook {
+  pageSegs: PageSeg[][];
+  tokens: number[];
+  pasted?: boolean;
+}
+
+export interface WordType {
+  text: string;
+  units: string[];
+  aksharas: Akshara[];
+  count: number;
+}
+
+export interface Library {
+  lang: Lang;
+  script: ScriptInfo;
+  raw: RawLibrary;
+  books: Book[];
+  types: WordType[];
+  typeIndex: Map<string, number>;
+  unitFreq: Map<string, number>; // word tokens that need the unit
+  units: string[]; // every unit seen, most frequent first
+}
+
+export type Band = 'easy' | 'help' | 'notyet';
+export const EASY = 0.95;
+export const HELP = 0.9;
+
+export function bandOf(share: number): Band {
+  if (share >= EASY) return 'easy';
+  if (share >= HELP) return 'help';
+  return 'notyet';
+}
+
+export interface Child {
+  known: Set<string>;
+  sight: Set<string>;
+}
+
+function addText(lib: Library, text: string): { segs: PageSeg[]; tokens: number[] } {
+  const segs: PageSeg[] = [];
+  const tokens: number[] = [];
+  for (const seg of tokenize(normalize(text), lib.script)) {
+    if (!seg.word) {
+      segs.push({ text: seg.text, type: -1 });
+      continue;
+    }
+    let idx = lib.typeIndex.get(seg.text);
+    if (idx === undefined) {
+      const aksharas = segmentWord(seg.text, lib.script);
+      const units = [...new Set(aksharas.flatMap((a) => a.units))];
+      idx = lib.types.length;
+      lib.types.push({ text: seg.text, units, aksharas, count: 0 });
+      lib.typeIndex.set(seg.text, idx);
+    }
+    segs.push({ text: seg.text, type: idx });
+    tokens.push(idx);
+  }
+  return { segs, tokens };
+}
+
+export function buildLibrary(raw: RawLibrary): Library {
+  const lib: Library = {
+    lang: raw.lang,
+    script: SCRIPTS[raw.lang],
+    raw,
+    books: [],
+    types: [],
+    typeIndex: new Map(),
+    unitFreq: new Map(),
+    units: [],
+  };
+  for (const rb of raw.books) {
+    const pageSegs: PageSeg[][] = [];
+    const tokens: number[] = [];
+    for (const p of rb.pages) {
+      const r = addText(lib, p);
+      pageSegs.push(r.segs);
+      tokens.push(...r.tokens);
+    }
+    if (tokens.length === 0) continue;
+    lib.books.push({ ...rb, pageSegs, tokens });
+  }
+  for (const b of lib.books) for (const t of b.tokens) lib.types[t].count++;
+  for (const t of lib.types) for (const u of t.units) lib.unitFreq.set(u, (lib.unitFreq.get(u) || 0) + t.count);
+  lib.units = [...lib.unitFreq.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map((x) => x[0]);
+  return lib;
+}
+
+/** A book made from text the visitor pasted. It is not added to the shelf. */
+export function pastedBook(lib: Library, title: string, text: string): Book {
+  const pages = text
+    .replace(/\r/g, '')
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const pageSegs: PageSeg[][] = [];
+  const tokens: number[] = [];
+  for (const p of pages) {
+    const r = addText(lib, p);
+    pageSegs.push(r.segs);
+    tokens.push(...r.tokens);
+  }
+  return {
+    id: 'pasted',
+    title,
+    level: null,
+    levelBy: null,
+    origin: 'Your text',
+    credits: '',
+    licence: '',
+    url: '',
+    pages,
+    pageSegs,
+    tokens,
+    pasted: true,
+  };
+}
+
+export function canSoundOut(t: WordType, c: Child): boolean {
+  if (c.sight.has(t.text)) return true;
+  for (const u of t.units) if (!c.known.has(u)) return false;
+  return true;
+}
+
+export function missingOf(t: WordType, c: Child): string[] {
+  if (c.sight.has(t.text)) return [];
+  return t.units.filter((u) => !c.known.has(u));
+}
+
+export interface BookStat {
+  book: Book;
+  total: number;
+  ok: number;
+  share: number;
+  band: Band;
+  blockers: [string, number][]; // unit, words it blocks in this book (most first)
+}
+
+export function bookStat(lib: Library, book: Book, c: Child): BookStat {
+  let ok = 0;
+  const block = new Map<string, number>();
+  for (const ti of book.tokens) {
+    const t = lib.types[ti];
+    const m = missingOf(t, c);
+    if (m.length === 0) ok++;
+    else for (const u of m) block.set(u, (block.get(u) || 0) + 1);
+  }
+  const total = book.tokens.length;
+  const share = total ? ok / total : 0;
+  const blockers = [...block.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+  return { book, total, ok, share, band: bandOf(share), blockers };
+}
+
+export function shelf(lib: Library, c: Child): BookStat[] {
+  return lib.books
+    .map((b) => bookStat(lib, b, c))
+    .sort((a, b) => b.share - a.share || a.total - b.total || (a.book.id < b.book.id ? -1 : 1));
+}
+
+export interface Suggestion {
+  unit: string;
+  words: number; // word tokens it unlocks in the chosen books
+  types: number;
+  examples: string[];
+  booksUp: number; // books that move up a band
+  booksUpIds: string[];
+}
+
+/**
+ * Which one sign, learned next, lets her sound out the most words in these books.
+ * Only words missing exactly that one sign are counted, so every count is real.
+ */
+export function suggestNext(lib: Library, c: Child, books: Book[], limit = 6): Suggestion[] {
+  const gain = new Map<string, { words: number; types: Set<number>; perBook: Map<string, number> }>();
+  const stats = new Map<string, BookStat>();
+  for (const b of books) {
+    stats.set(b.id, bookStat(lib, b, c));
+    for (const ti of b.tokens) {
+      const m = missingOf(lib.types[ti], c);
+      if (m.length !== 1) continue;
+      const u = m[0];
+      let g = gain.get(u);
+      if (!g) gain.set(u, (g = { words: 0, types: new Set(), perBook: new Map() }));
+      g.words++;
+      g.types.add(ti);
+      g.perBook.set(b.id, (g.perBook.get(b.id) || 0) + 1);
+    }
+  }
+  const out: Suggestion[] = [];
+  for (const [unit, g] of gain) {
+    const upIds: string[] = [];
+    for (const [id, n] of g.perBook) {
+      const s = stats.get(id)!;
+      const after = (s.ok + n) / s.total;
+      if (bandOf(after) !== s.band) upIds.push(id);
+    }
+    const examples = [...g.types]
+      .sort((a, b) => lib.types[b].count - lib.types[a].count || lib.types[a].text.length - lib.types[b].text.length)
+      .slice(0, 6)
+      .map((i) => lib.types[i].text);
+    out.push({ unit, words: g.words, types: g.types.size, examples, booksUp: upIds.length, booksUpIds: upIds });
+  }
+  out.sort((a, b) => b.booksUp - a.booksUp || b.words - a.words || (a.unit < b.unit ? -1 : 1));
+  return out.slice(0, limit);
+}
+
+/** Real words from the library that need this sign and nothing else she doesn't know. */
+export function practiceWords(lib: Library, c: Child, unit: string, n = 10): string[] {
+  const known = new Set(c.known);
+  known.add(unit);
+  const cand = lib.types.filter((t) => t.units.includes(unit) && t.units.every((u) => known.has(u)) && t.text.length > 1);
+  cand.sort((a, b) => b.count - a.count || a.text.length - b.text.length || (a.text < b.text ? -1 : 1));
+  return cand.slice(0, n).map((t) => t.text);
+}
+
+export interface PracticeSentence {
+  text: string;
+  bookId: string;
+  title: string;
+}
+
+/** Real sentences from the books that she can sound out once she learns this sign. */
+export function practiceSentences(lib: Library, c: Child, unit: string, n = 3): PracticeSentence[] {
+  const after: Child = { known: new Set([...c.known, unit]), sight: c.sight };
+  const seen = new Set<string>();
+  const out: PracticeSentence[] = [];
+  for (const b of lib.books) {
+    for (const segs of b.pageSegs) {
+      let cur: PageSeg[] = [];
+      const flush = () => {
+        const words = cur.filter((s) => s.type >= 0);
+        if (words.length >= 3 && words.length <= 12) {
+          const okAll = words.every((s) => canSoundOut(lib.types[s.type], after));
+          const has = words.some((s) => lib.types[s.type].units.includes(unit) && !c.sight.has(lib.types[s.type].text));
+          const text = cur.map((s) => s.text).join('').replace(/\s+/g, ' ').trim();
+          if (okAll && has && !seen.has(text)) {
+            seen.add(text);
+            out.push({ text, bookId: b.id, title: b.title });
+          }
+        }
+        cur = [];
+      };
+      for (const s of segs) {
+        if (s.type < 0 && /[।!?.\n]/.test(s.text)) {
+          const cut = s.text.search(/[।!?.\n]/);
+          cur.push({ text: s.text.slice(0, cut + 1), type: -1 });
+          flush();
+          const rest = s.text.slice(cut + 1);
+          if (rest.trim()) cur.push({ text: rest, type: -1 });
+        } else cur.push(s);
+      }
+      flush();
+    }
+  }
+  out.sort((a, b) => a.text.length - b.text.length || (a.text < b.text ? -1 : 1));
+  return out.slice(0, n);
+}
+
+// The letters, vowel signs and marks on a school alphabet chart, in chart order.
+const CHART: Record<Lang, { V: string; C: string[]; K: string; M: string }> = {
+  bn: {
+    V: 'অআইঈউঊঋএঐওঔ',
+    C: [...'কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহ', 'ড়', 'ঢ়', 'য়', 'ৎ'],
+    K: 'ািীুূৃেৈোৌ',
+    M: 'ংঃঁ',
+  },
+  hi: {
+    V: 'अआइईउऊऋएऐओऔऑ',
+    C: [...'कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसह', 'ड़', 'ढ़', 'क़', 'ख़', 'ग़', 'ज़', 'फ़'],
+    K: 'ािीुूृॅॉेैोौ',
+    M: 'ँंः',
+  },
+};
+
+/** Letters and signs a child is taught before joined letters, in chart order. */
+export function baseUnits(s: ScriptInfo): string[] {
+  const t = CHART[s.lang];
+  return [
+    ...[...t.V].map((x) => 'V:' + x),
+    ...t.C.map((x) => 'C:' + x.normalize('NFC')),
+    ...[...t.K].map((x) => 'K:' + x),
+    ...[...t.M].map((x) => 'M:' + x),
+    'H:' + s.virama,
+  ];
+}
+
+/** Chart position of a unit, for sorting chips; unknown ones go last. */
+export function chartRank(s: ScriptInfo, u: string): number {
+  const i = baseUnits(s).indexOf(u);
+  return i < 0 ? 1000 + u.codePointAt(2)! : i;
+}
+
+export type PresetKey = 'start' | 'class1' | 'class2';
+
+export const PRESETS: { key: PresetKey; label: string; note: string }[] = [
+  { key: 'start', label: 'Just started', note: 'all vowels, the 12 most used letters and 3 vowel signs' },
+  { key: 'class1', label: 'End of Class 1', note: 'every letter, vowel sign and mark, no joined letters' },
+  { key: 'class2', label: 'Middle of Class 2', note: 'Class 1, plus the ra and ya signs and the 20 most used joined letters' },
+];
+
+export function presetUnits(lib: Library, key: PresetKey): Set<string> {
+  const s = lib.script;
+  const base = baseUnits(s);
+  // "Every letter" also covers the rare letters and signs that appear in these books.
+  const allBase = [...base, ...lib.units.filter((u) => !['joined', 'phala'].includes(unitKind(u)))];
+  if (key === 'class1') return new Set(allBase);
+  if (key === 'class2') {
+    const set = new Set(allBase);
+    for (const u of lib.units) if (unitKind(u) === 'phala') set.add(u);
+    let n = 0;
+    for (const u of lib.units) {
+      if (unitKind(u) === 'joined' && n < 20) {
+        set.add(u);
+        n++;
+      }
+    }
+    return set;
+  }
+  const set = new Set<string>();
+  for (const u of base) if (unitKind(u) === 'vowel') set.add(u);
+  let letters = 0;
+  let signs = 0;
+  for (const u of lib.units) {
+    const k = unitKind(u);
+    if (k === 'letter' && letters < 12) {
+      set.add(u);
+      letters++;
+    } else if (k === 'sign' && signs < 3) {
+      set.add(u);
+      signs++;
+    }
+  }
+  return set;
+}
+
+/** The order of the two-minute check: the signs she will meet most, group by group. */
+export function checkOrder(lib: Library): string[] {
+  const groups: Record<string, string[]> = { vowel: [], letter: [], sign: [], mark: [], phala: [], joined: [], halant: [] };
+  for (const u of lib.units) groups[unitKind(u)].push(u);
+  return [...groups.letter, ...groups.vowel, ...groups.sign, ...groups.mark, ...groups.phala, ...groups.joined];
+}
