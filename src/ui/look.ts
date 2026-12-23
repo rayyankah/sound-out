@@ -131,7 +131,10 @@ export function lookView(ctx: Ctx, bookId?: string, pageNo = 1): HTMLElement {
           { class: 'intro' },
           h('strong', null, 'Reading levels count words, not the joined letters a child hasn’t learned yet.'),
           fact,
-          ` Below is “${SAMPLE[ctx.lang].gloss}”, a Level 1 book, as ${name} meets it. ${name} is a made-up child at the end of Class 1 who knows every letter and vowel sign. Press “Knows it now” to teach ${name} a sign.`,
+          ` Below is “${SAMPLE[ctx.lang].gloss}”, a Level 1 book, as ${name} meets it. ${name} is a made-up child at the end of Class 1 who knows every letter and vowel sign. The word ${name} can’t sound out most often here is the word for friend, `,
+          h('span', { lang: ctx.lang }, SAMPLE[ctx.lang].friend),
+          `. Press “Knows it now” to teach ${name} a sign. `,
+          h('a', { href: '#/evidence' }, 'How we counted'),
         )
       : null;
 

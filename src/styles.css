@@ -78,7 +78,12 @@ p { margin: 0 0 0.8em; }
 .book-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 8px; }
 .book-title { font-size: 1.7rem; margin-bottom: 2px; }
 .gloss { font-family: var(--ui); font-weight: 400; font-size: 1rem; color: var(--muted); }
-.parts { font-weight: 400; color: var(--muted); }
+.parts { font-weight: 400; color: var(--muted); font-size: 1.1em; }
+.group-box { margin: 4px 0 8px; }
+.group-box summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+.checks { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.check-item { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.check-item input { width: 20px; height: 20px; accent-color: var(--accent); }
 .book-tools { display: flex; gap: 8px; flex-wrap: wrap; }
 .book-pick { min-height: 44px; max-width: 280px; border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; font: inherit; font-size: 0.95rem; background: var(--card); }
 .page-text { font-family: var(--serif); font-size: 1.9rem; line-height: 1.85; padding: 6px 4px 8px; white-space: pre-wrap; }
@@ -256,7 +261,8 @@ code { background: var(--soft); padding: 1px 6px; border-radius: 6px; font-size:
   .steps { padding: 0 6px; }
   .step { padding: 8px 8px; }
   .step-l { display: none; }
-  .step.on .step-l, .evidence-link .step-l { display: inline; }
+  .step.on .step-l { display: inline; }
+  .evidence-link { display: none; }
   .page { grid-template-columns: 18px 1fr; gap: 6px; }
   .main { padding: 12px; }
   .card, .sign-group { padding: 16px; }
@@ -274,6 +280,7 @@ code { background: var(--soft); padding: 1px 6px; border-radius: 6px; font-size:
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+@page { margin: 14mm; }
 @media print {
   .top, .foot, .no-print, .toast { display: none !important; }
   body { background: #fff; }

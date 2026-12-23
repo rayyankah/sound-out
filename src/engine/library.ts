@@ -264,7 +264,8 @@ export function practiceSentences(lib: Library, c: Child, unit: string, n = 3): 
           const okAll = words.every((s) => canSoundOut(lib.types[s.type], after));
           const has = words.some((s) => lib.types[s.type].units.includes(unit) && !c.sight.has(lib.types[s.type].text));
           const text = cur.map((s) => s.text).join('').replace(/\s+/g, ' ').trim();
-          if (okAll && has && !seen.has(text)) {
+          const quotes = (text.match(/["“”]/g) || []).length;
+          if (okAll && has && quotes % 2 === 0 && !seen.has(text)) {
             seen.add(text);
             out.push({ text, bookId: b.id, title: b.title });
           }

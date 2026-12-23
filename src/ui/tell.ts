@@ -131,7 +131,7 @@ export function tellView(ctx: Ctx): HTMLElement {
           ),
         ),
       ),
-      h('p', { class: 'muted' }, `Start from a common point, then tap the signs to match ${name}. Or run the two-minute check with ${name} beside you.`),
+      h('p', { class: 'muted' }, `Start from a common point, then tap the signs to match ${name}. Or run the quick check with ${name} beside you.`),
       h(
         'div',
         { class: 'presets' },
@@ -150,7 +150,7 @@ export function tellView(ctx: Ctx): HTMLElement {
             h('span', { class: 'muted small' }, p.note),
           ),
         ),
-        h('button', { class: 'preset primary', type: 'button', onclick: () => ctx.go('#/check') }, h('strong', null, 'Two-minute check'), h('span', { class: 'small' }, `Show ${name} one sign at a time and tap what happens`)),
+        h('button', { class: 'preset primary', type: 'button', onclick: () => ctx.go('#/check') }, h('strong', null, 'Quick check'), h('span', { class: 'small' }, `Show ${name} one sign at a time and tap what happens`)),
       ),
       h('p', { class: 'count-line' }, h('strong', null, String(known.size)), ` signs known · ${ctx.child.sight.length} sight word${ctx.child.sight.length === 1 ? '' : 's'}`),
     ),
@@ -185,7 +185,7 @@ export function tellView(ctx: Ctx): HTMLElement {
   );
 }
 
-/** The two-minute check: one sign at a time, the adult taps what the child did. */
+/** The quick check: one sign at a time, the adult taps what the child did. */
 export function checkView(ctx: Ctx, state: CheckState): HTMLElement {
   const lib = ctx.lib;
   const order = state.order || (state.order = state.onlyJoined ? checkOrder(lib).filter((u) => ['joined', 'phala'].includes(unitKind(u))) : checkOrder(lib));
@@ -193,7 +193,7 @@ export function checkView(ctx: Ctx, state: CheckState): HTMLElement {
   const finish = () => {
     const keep = state.onlyJoined ? ctx.child.known.filter((u) => !['joined', 'phala'].includes(unitKind(u))) : [];
     const learned = [...new Set([...keep, ...state.yes])];
-    ctx.update(`Two-minute check: ${state.yes.length} read, ${state.no.length} not yet`, (c) => (c.known = learned));
+    ctx.update(`Quick check: ${state.yes.length} read, ${state.no.length} not yet`, (c) => (c.known = learned));
     resetCheck();
     ctx.go('#/look');
   };
@@ -213,7 +213,7 @@ export function checkView(ctx: Ctx, state: CheckState): HTMLElement {
     return h(
       'div',
       { class: 'check card' },
-      h('h2', null, 'Two-minute check'),
+      h('h2', null, 'Quick check'),
       h('p', null, `Sit with ${name}. Sound Out shows one sign at a time, the ones met most often in books first. Ask ${name} to say it. Tap what happened. Vowel signs are shown on a letter, as they appear in words.`),
       h('p', { class: 'muted' }, 'It stops by itself after five joined letters in a row are not known yet. You can stop at any time; what was tapped is kept.'),
       h(

@@ -2,6 +2,7 @@
 import { h, pct, svg } from './dom.ts';
 import type { Ctx } from '../ctx.ts';
 import { shelf, type BookStat, type Band } from '../engine/library.ts';
+import type { ChildRecord } from '../state.ts';
 import { bandPill, levelText } from './look.ts';
 
 let filter: Band | 'all' = 'all';
@@ -19,10 +20,69 @@ function bar(share: number): SVGElement {
   );
 }
 
+let group: string[] = [];
+let groupOpen = false;
+
+type Row = BookStat & { lowest?: string };
+
+/** A shelf for several children: each book is as easy as it is for the child it is hardest for. */
+function groupShelf(ctx: Ctx, kids: ChildRecord[]): Row[] {
+  const per = kids.map((k) => ({ name: k.name, stats: new Map(shelf(ctx.lib, { known: new Set(k.known), sight: new Set(k.sight) }).map((s) => [s.book.id, s])) }));
+  return ctx.lib.books
+    .map((b) => {
+      let worst = per[0].stats.get(b.id)!;
+      let who = per[0].name;
+      for (const p of per.slice(1)) {
+        const s = p.stats.get(b.id)!;
+        if (s.share < worst.share) [worst, who] = [s, p.name];
+      }
+      return { ...worst, lowest: who };
+    })
+    .sort((a, b) => b.share - a.share || a.total - b.total || (a.book.id < b.book.id ? -1 : 1));
+}
+
 export function shelfView(ctx: Ctx): HTMLElement {
-  const sh = shelf(ctx.lib, ctx.sets());
+  const kids = ctx.store.children[ctx.lang];
+  group = group.filter((id) => kids.some((k) => k.id === id));
+  const inGroup = group.length >= 2;
+  const members = kids.filter((k) => group.includes(k.id));
+  const sh: Row[] = inGroup ? groupShelf(ctx, members) : shelf(ctx.lib, ctx.sets());
   const count = (b: Band) => sh.filter((x) => x.band === b).length;
-  const name = ctx.child.name;
+  const name = inGroup ? members.map((m) => m.name).join(', ').replace(/, ([^,]*)$/, ' and $1') : ctx.child.name;
+
+  const groupBox = h(
+    'div',
+    { class: 'group-box' },
+    kids.length < 2
+      ? h('p', { class: 'muted small' }, 'Teaching a group? Add each child on step 1, then choose books that suit all of them here.')
+      : h(
+          'details',
+          { open: groupOpen || inGroup, ontoggle: (e: Event) => (groupOpen = (e.target as HTMLDetailsElement).open) },
+          h('summary', null, inGroup ? `Shelf for a group of ${members.length}` : 'Choose books for a group of children'),
+          h('p', { class: 'muted small' }, 'Each book is shown as it is for the child it is hardest for, so every book on the group shelf suits all of them.'),
+          h(
+            'div',
+            { class: 'checks' },
+            ...kids.map((k) =>
+              h(
+                'label',
+                { class: 'check-item' },
+                h('input', {
+                  type: 'checkbox',
+                  checked: group.includes(k.id),
+                  onchange: (e: Event) => {
+                    const on = (e.target as HTMLInputElement).checked;
+                    group = on ? [...group, k.id] : group.filter((x) => x !== k.id);
+                    groupOpen = true;
+                    ctx.redraw();
+                  },
+                }),
+                ` ${k.name}${k.sample ? ' (made up)' : ''} · ${k.known.length} signs`,
+              ),
+            ),
+          ),
+        ),
+  );
   const rows = sh.filter((x) => filter === 'all' || x.band === filter);
   const l1 = sh.filter((x) => x.book.level === '1');
   const l1NotYet = l1.filter((x) => x.band === 'notyet').length;
@@ -31,7 +91,7 @@ export function shelfView(ctx: Ctx): HTMLElement {
   const tab = (k: Band | 'all', label: string) =>
     h('button', { class: 'tab' + (filter === k ? ' on' : ''), type: 'button', 'aria-pressed': String(filter === k), onclick: () => ((filter = k), ctx.redraw()) }, label);
 
-  const row = (x: BookStat) =>
+  const row = (x: Row) =>
     h(
       'li',
       { class: 'shelf-row' },
@@ -39,7 +99,7 @@ export function shelfView(ctx: Ctx): HTMLElement {
       h('span', { class: 'shelf-level muted small' }, levelText(x.book)),
       h('span', { class: 'shelf-bar' }, bar(x.share), h('span', { class: 'shelf-pct' }, pct(x.share))),
       bandPill(x.band, true),
-      h('span', { class: 'shelf-words muted small' }, `${x.total} words`),
+      h('span', { class: 'shelf-words muted small' }, inGroup && x.lowest ? `hardest for ${x.lowest}` : `${x.total} words`),
     );
 
   return h(
@@ -48,8 +108,9 @@ export function shelfView(ctx: Ctx): HTMLElement {
     h(
       'section',
       { class: 'card' },
-      h('h2', null, `${name}'s shelf`),
-      h('p', { class: 'muted' }, `Every one of the ${ctx.lib.books.length} open ${ctx.lib.script.language} books on this site, sorted by the share of words ${name} can sound out today.`),
+      h('h2', null, inGroup ? `Shelf for ${name}` : `${name}'s shelf`),
+      h('p', { class: 'muted' }, `Every one of the ${ctx.lib.books.length} open ${ctx.lib.script.language} books on this site, sorted by the share of words ${inGroup ? 'all of them' : name} can sound out today.`),
+      groupBox,
       h(
         'div',
         { class: 'shelf-sum' },
@@ -57,7 +118,7 @@ export function shelfView(ctx: Ctx): HTMLElement {
         h('div', null, h('strong', { class: 'sum-num' }, String(count('help'))), h('span', null, 'with help (90 to 94%)')),
         h('div', null, h('strong', { class: 'sum-num' }, String(count('notyet'))), h('span', null, 'not yet (under 90%)')),
       ),
-      l1.length
+      l1.length && !inGroup
         ? h(
             'p',
             { class: 'note' },
@@ -67,7 +128,7 @@ export function shelfView(ctx: Ctx): HTMLElement {
       h('div', { class: 'tabs', role: 'group', 'aria-label': 'Show' }, tab('all', 'All'), tab('easy', 'Easy now'), tab('help', 'With help'), tab('notyet', 'Not yet')),
     ),
     h('ul', { class: 'shelf-list card' }, ...(rows.length ? rows.map(row) : [h('li', { class: 'muted pad' }, 'No books in this group yet.')])),
-    historyCard(ctx),
+    inGroup ? null : historyCard(ctx),
   );
 }
 

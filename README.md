@@ -24,7 +24,7 @@ An adult who reads well no longer sees joined letters as hard, so the adult choo
 
 ## What it does, in five steps
 
-1. **Tell** it what the child knows: start from a common point, tap signs on the chart, or run a two-minute check with the child beside you.
+1. **Tell** it what the child knows: start from a common point, tap signs on the chart, or run a quick check with the child beside you.
 2. **Look** at any book through the child's eyes. Words with a sign she hasn't learned are underlined, and the sign is marked. Paste your own text too.
 3. **Find** her shelf: all 253 books sorted by the share of words she can sound out, with the publisher's level beside it.
 4. **Choose** the next sign: the one that unlocks the most words in the books she will read next. Every count is exact: learn it and the shelf goes up by that much.

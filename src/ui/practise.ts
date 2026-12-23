@@ -36,7 +36,10 @@ export function practiseView(ctx: Ctx, unitParam?: string): HTMLElement {
   } else if (kind === 'sign') {
     built = [h('span', { lang: ctx.lang }, `${s.carrier} + ${unitLabel(unit, s).slice(s.carrier.length)}`), ' → ', h('span', { lang: ctx.lang, class: 'eg' }, unitLabel(unit, s))];
   } else if (kind === 'phala') {
-    built = [h('span', { lang: ctx.lang }, unitLabel(unit, s)), ` (${unitName(unit, s)}, written the same way on any letter)`];
+    const letters = ctx.lang === 'bn' ? ['ক', 'ব', 'ম'] : ['क', 'प', 'ग'];
+    const b = unit.slice(2);
+    const on = (c: string) => (b === 'reph' ? s.ra + s.virama + c : c + s.virama + (b === 'ra' ? s.ra : s.ya));
+    built = ['The same sign on any letter: ', h('span', { lang: ctx.lang, class: 'eg' }, letters.map(on).join('  '))];
   }
 
   const learn = () => {
