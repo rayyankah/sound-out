@@ -203,8 +203,9 @@ export interface Suggestion {
 }
 
 /**
- * Which one sign, learned next, lets her sound out the most words in these books.
+ * Which one sign, learned next, lets the child sound out the most words in these books.
  * Only words missing exactly that one sign are counted, so every count is real.
+ * Most words first; among equal counts, the sign that moves more books up a band.
  */
 export function suggestNext(lib: Library, c: Child, books: Book[], limit = 6): Suggestion[] {
   const gain = new Map<string, { words: number; types: Set<number>; perBook: Map<string, number> }>();
@@ -236,7 +237,7 @@ export function suggestNext(lib: Library, c: Child, books: Book[], limit = 6): S
       .map((i) => lib.types[i].text);
     out.push({ unit, words: g.words, types: g.types.size, examples, booksUp: upIds.length, booksUpIds: upIds });
   }
-  out.sort((a, b) => b.booksUp - a.booksUp || b.words - a.words || (a.unit < b.unit ? -1 : 1));
+  out.sort((a, b) => b.words - a.words || b.booksUp - a.booksUp || (a.unit < b.unit ? -1 : 1));
   return out.slice(0, limit);
 }
 
