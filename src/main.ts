@@ -214,7 +214,7 @@ function footer(ctx: Ctx) {
   return h(
     'footer',
     { class: 'foot small muted' },
-    h('p', null, `Books: ${ctx.lib.books.length} open-licensed ${ctx.lib.script.language} stories from Pratham Books and the African Storybook, CC BY. Lists stay in this browser. No account, no tracking.`),
+    h('p', null, `Books: ${ctx.lib.books.length} open-licensed ${ctx.lib.script.language} stories from ${[...new Set(ctx.lib.books.map((b) => b.origin))].join(' and the ')}, CC BY. Lists stay in this browser. No account, no tracking. Works offline after the first visit.`),
     h('p', null, 'Made for ConstructEd 2026 · ', h('a', { href: 'https://github.com/rayyankah/sound-out', target: '_blank', rel: 'noopener' }, 'Code and data')),
   );
 }
