@@ -60,6 +60,20 @@
      "count": 1
     }
    ]
+  },
+  "mr": {
+   "words": 57215,
+   "agreeWords": 57214,
+   "types": 13229,
+   "typesAgree": 13228,
+   "examples": [
+    {
+     "word": "तु्म्ही",
+     "ours": "तु्|म्ही",
+     "unicode": "तु्म्ही",
+     "count": 1
+    }
+   ]
   }
  }
 }

@@ -1,8 +1,9 @@
 // How we know: every number here is read from results made by scripts/measure.ts.
 import { h, svg } from './dom.ts';
 import type { Ctx } from '../ctx.ts';
+import type { Lang } from '../engine/scripts.ts';
 
-function levelBars(m: any, lang: 'bn' | 'hi'): SVGElement {
+function levelBars(m: any, lang: Lang): SVGElement {
   const rows = Object.entries(m.languages[lang].levels as Record<string, any>).filter(([k]) => k.startsWith('StoryWeaver'));
   const W = 460;
   const H = 210;
@@ -26,7 +27,7 @@ function levelBars(m: any, lang: 'bn' | 'hi'): SVGElement {
   return svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart', role: 'img', 'aria-label': 'Share of words with a joined letter in the median book, by publisher level' }, ...kids);
 }
 
-function orderLines(m: any, lang: 'bn' | 'hi'): SVGElement {
+function orderLines(m: any, lang: Lang): SVGElement {
   const t = m.languages[lang].teachingOrder;
   const ks = Object.keys(t.chart).map(Number);
   const W = 460;
@@ -49,7 +50,7 @@ export function evidenceView(ctx: Ctx): HTMLElement {
   if (!m) return h('section', { class: 'card' }, h('p', null, 'The measurements could not be loaded. Reload the page, or read results/measure.md in the code repository.'));
   const lang = ctx.lang;
   const L = m.languages[lang];
-  const name = lang === 'bn' ? 'Bangla' : 'Hindi';
+  const name = ctx.lib.script.language;
   const l1 = L.levels['StoryWeaver 1'];
   const l3 = L.levels['StoryWeaver 3'];
   const t = L.teachingOrder;
@@ -66,13 +67,36 @@ export function evidenceView(ctx: Ctx): HTMLElement {
           .map(([k, r]) => h('tr', null, h('td', null, k.replace(by + ' ', '')), h('td', null, r.books), h('td', null, `${r.joinedMedian}%`), h('td', null, `${r.pagesMedian}%`), h('td', null, `${r.class1Median}%`), h('td', null, r.at90), h('td', null, r.at95))),
       ),
     );
+  const all = h(
+    'table',
+    { class: 'tbl small' },
+    h('thead', null, h('tr', null, ...['', 'Books', 'Level 1 books', 'Words with a joined letter, median Level 1 book', 'Level 3', 'Level 1 books an End-of-Class-1 child can sound out at 90%+', 'Split agrees with Unicode'].map((x) => h('th', null, x)))),
+    h(
+      'tbody',
+      null,
+      ...(Object.entries(m.languages) as [string, any][]).map(([k, v]) =>
+        h(
+          'tr',
+          { class: k === lang ? 'on' : '' },
+          h('td', null, h('strong', null, ({ bn: 'Bangla', hi: 'Hindi', mr: 'Marathi' } as Record<string, string>)[k])),
+          h('td', null, v.books),
+          h('td', null, v.levels['StoryWeaver 1']?.books ?? '–'),
+          h('td', null, v.levels['StoryWeaver 1'] ? `${v.levels['StoryWeaver 1'].joinedMedian}%` : '–'),
+          h('td', null, v.levels['StoryWeaver 3'] ? `${v.levels['StoryWeaver 3'].joinedMedian}%` : '–'),
+          h('td', null, v.randomLevel1 ? `${v.randomLevel1.at90} of ${v.randomLevel1.books}` : '–'),
+          h('td', null, v.unicodeCheck ? `${v.unicodeCheck.share}% of ${v.unicodeCheck.words.toLocaleString('en')} words` : '–'),
+        ),
+      ),
+    ),
+  );
   return h(
     'div',
     { class: 'evidence' },
+    h('section', { class: 'card' }, h('h2', null, 'How we know'), h('p', { class: 'lead' }, 'Every number on this site is counted by the app’s own code from open-licensed children’s books, and can be counted again with one command.'), all),
     h(
       'section',
       { class: 'card' },
-      h('h2', null, 'How we know'),
+      h('h3', null, `${name} in detail`),
       h('p', { class: 'lead' }, `We split every word of ${L.books} open ${name} children's books (${L.words.toLocaleString('en')} words) into the signs a child must know, and counted. ${L.joinedWordShare}% of all words have a joined letter or a ra/ya sign.`),
       l1 && l3
         ? h('p', null, `In the median book that StoryWeaver labels Level 1, ${l1.joinedMedian}% of words have a joined letter. At Level 3 it is ${l3.joinedMedian}%. A child who knows every letter, vowel sign and mark, but no joined letters, can sound out ${l1.class1Median}% of the median Level 1 book. ${l1.at90} of the ${l1.books} Level 1 books reach 90%.`)

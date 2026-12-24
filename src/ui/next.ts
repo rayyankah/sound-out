@@ -34,14 +34,39 @@ export function nextView(ctx: Ctx): HTMLElement {
   const all = suggestNext(lib, c, books, 1000);
   const gainOf = (u: string | undefined) => (u ? all.find((s) => s.unit === u)?.words || 0 : 0);
 
+  const one = scope !== 'next' && scope !== 'all';
   const scopeSel = h(
     'select',
-    { 'aria-label': 'Count in', onchange: (e: Event) => ((scope = (e.target as HTMLSelectElement).value), ctx.redraw()) },
-    h('option', { value: 'next', selected: scope === 'next' }, 'The books closest to her reach'.replace('her', `${name}'s`)),
+    { 'aria-label': 'Count in', onchange: (e: Event) => ((scope = (e.target as HTMLSelectElement).value === 'one' ? (ctx.pasted ? 'pasted' : lib.books[0].id) : (e.target as HTMLSelectElement).value), ctx.redraw()) },
+    h('option', { value: 'next', selected: scope === 'next' }, `The books closest to ${name}'s reach`),
     h('option', { value: 'all', selected: scope === 'all' }, 'All books on this site'),
-    ...(ctx.pasted ? [h('option', { value: 'pasted', selected: scope === 'pasted' }, 'Your own text')] : []),
-    ...[...lib.books].sort((a, b) => a.title.localeCompare(b.title)).map((b) => h('option', { value: b.id, selected: scope === b.id }, `One book: ${b.title}`)),
+    h('option', { value: 'one', selected: one }, 'One book I choose'),
   );
+  const label = (b: { title: string; englishTitle?: string | null }) => `${b.title}${b.englishTitle ? ` (${b.englishTitle})` : ''}`;
+  const finder = one
+    ? h(
+        'label',
+        { class: 'field inline' },
+        h('span', null, 'Book'),
+        h('input', {
+          type: 'search',
+          list: 'book-titles',
+          lang: ctx.lang,
+          placeholder: 'Type a title in any language',
+          value: scope === 'pasted' ? 'Your own text' : label(lib.books.find((b) => b.id === scope) || lib.books[0]),
+          onchange: (e: Event) => {
+            const v = (e.target as HTMLInputElement).value.trim();
+            if (v === 'Your own text' && ctx.pasted) scope = 'pasted';
+            else {
+              const b = lib.books.find((x) => label(x) === v) || lib.books.find((x) => label(x).toLowerCase().includes(v.toLowerCase()));
+              if (b) scope = b.id;
+            }
+            ctx.redraw();
+          },
+        }),
+        h('datalist', { id: 'book-titles' }, ...(ctx.pasted ? [h('option', { value: 'Your own text' })] : []), ...[...lib.books].sort((a, b) => a.title.localeCompare(b.title)).map((b) => h('option', { value: label(b) }))),
+      )
+    : null;
 
   const card = (s: Suggestion, i: number) =>
     h(
@@ -71,7 +96,7 @@ export function nextView(ctx: Ctx): HTMLElement {
       { class: 'card' },
       h('h2', null, `What should ${name} learn next?`),
       h('p', { class: 'muted' }, `For each sign ${name} doesn't know yet, Sound Out counts the words that need only that sign, in ${scopeText}. Every count is real: learn the sign and the count on the shelf goes up by exactly that much.`),
-      h('label', { class: 'field inline' }, h('span', null, 'Count in'), scopeSel),
+      h('div', { class: 'row' }, h('label', { class: 'field inline' }, h('span', null, 'Count in'), scopeSel), finder),
     ),
     sug.length
       ? h('ol', { class: 'sug-list card' }, ...sug.map(card))

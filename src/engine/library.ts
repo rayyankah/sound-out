@@ -13,6 +13,10 @@ export interface RawBook {
   licence: string;
   url: string;
   pages: string[];
+  english?: string[] | null; // the English edition's pages, when they line up
+  englishTitle?: string | null;
+  cover?: string | null;
+  pics?: (string | null)[] | null; // one picture per page, only where the order was checked
 }
 
 export interface RawLibrary {
@@ -183,9 +187,10 @@ export function bookStat(lib: Library, book: Book, c: Child): BookStat {
 }
 
 export function shelf(lib: Library, c: Child): BookStat[] {
+  // Most readable first; among equals, the longer book first, because it gives more reading.
   return lib.books
     .map((b) => bookStat(lib, b, c))
-    .sort((a, b) => b.share - a.share || a.total - b.total || (a.book.id < b.book.id ? -1 : 1));
+    .sort((a, b) => b.share - a.share || b.total - a.total || (a.book.id < b.book.id ? -1 : 1));
 }
 
 export interface Suggestion {
@@ -233,6 +238,55 @@ export function suggestNext(lib: Library, c: Child, books: Book[], limit = 6): S
   }
   out.sort((a, b) => b.booksUp - a.booksUp || b.words - a.words || (a.unit < b.unit ? -1 : 1));
   return out.slice(0, limit);
+}
+
+const RANK: Record<string, number> = { vowel: 0, letter: 0, mark: 1, sign: 1, halant: 1, phala: 2, joined: 3 };
+const rankOf = (u: string) => RANK[unitKind(u)];
+
+export interface RunningRecord {
+  total: number; // words on the pages that were read
+  correct: number;
+  accuracy: number;
+  predicted: number; // share Sound Out expected her to sound out
+  learned: { unit: string; words: string[] }[]; // not on her list, but read correctly
+  doubtful: { unit: string; words: string[] }[]; // on her list, but missed every time it came up
+  missedWords: string[];
+}
+
+/**
+ * A running record: the adult listens to the child read and marks the words she misses.
+ * tokens: the book's token positions that were read; missed: the ones she missed.
+ */
+export function runningRecord(lib: Library, book: Book, c: Child, tokens: number[], missed: Set<number>): RunningRecord {
+  const readOk = new Map<string, Set<string>>();
+  const readMiss = new Map<string, Set<string>>();
+  let correct = 0;
+  let predictedOk = 0;
+  const missedWords: string[] = [];
+  for (const pos of tokens) {
+    const t = lib.types[book.tokens[pos]];
+    if (canSoundOut(t, c)) predictedOk++;
+    const sight = c.sight.has(t.text);
+    if (missed.has(pos)) {
+      missedWords.push(t.text);
+      // Blame the hardest kind of sign in the word: a joined letter before a vowel sign before a letter.
+      const top = Math.max(...t.units.map(rankOf));
+      for (const u of t.units) if (rankOf(u) === top) (readMiss.get(u) || readMiss.set(u, new Set()).get(u)!).add(t.text);
+    } else {
+      correct++;
+      if (!sight) for (const u of t.units) (readOk.get(u) || readOk.set(u, new Set()).get(u)!).add(t.text);
+    }
+  }
+  const learned = [...readOk.entries()]
+    .filter(([u]) => !c.known.has(u))
+    .map(([unit, w]) => ({ unit, words: [...w].slice(0, 4) }))
+    .sort((a, b) => (lib.unitFreq.get(b.unit) || 0) - (lib.unitFreq.get(a.unit) || 0));
+  const doubtful = [...readMiss.entries()]
+    .filter(([u]) => c.known.has(u) && !readOk.has(u))
+    .map(([unit, w]) => ({ unit, words: [...w].slice(0, 4) }))
+    .sort((a, b) => b.words.length - a.words.length);
+  const total = tokens.length;
+  return { total, correct, accuracy: total ? correct / total : 0, predicted: total ? predictedOk / total : 0, learned, doubtful, missedWords };
 }
 
 /** Real words from the library that need this sign and nothing else she doesn't know. */
@@ -299,6 +353,12 @@ const CHART: Record<Lang, { V: string; C: string[]; K: string; M: string }> = {
   hi: {
     V: 'अआइईउऊऋएऐओऔऑ',
     C: [...'कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसह', 'ड़', 'ढ़', 'क़', 'ख़', 'ग़', 'ज़', 'फ़'],
+    K: 'ािीुूृॅॉेैोौ',
+    M: 'ँंः',
+  },
+  mr: {
+    V: 'अआइईउऊऋएऐओऔॲऑ',
+    C: [...'कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसहळ'],
     K: 'ािीुूृॅॉेैोौ',
     M: 'ँंः',
   },

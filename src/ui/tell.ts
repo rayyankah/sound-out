@@ -11,7 +11,7 @@ const GROUPS: { kind: UnitKind; title: string; native: (ctx: Ctx) => string }[] 
   { kind: 'letter', title: 'Letters', native: (c) => c.lib.script.words.letter },
   { kind: 'sign', title: 'Vowel signs', native: (c) => c.lib.script.words.sign },
   { kind: 'mark', title: 'Marks', native: (c) => c.lib.script.words.mark },
-  { kind: 'phala', title: 'Ra and ya signs', native: (c) => (c.lang === 'bn' ? 'রেফ ও ফলা' : 'रेफ और र') },
+  { kind: 'phala', title: 'Ra and ya signs', native: (c) => ({ bn: 'রেফ ও ফলা', hi: 'रेफ और र', mr: 'र्, ्र' }[c.lang]) },
   { kind: 'joined', title: 'Joined letters', native: (c) => c.lib.script.words.joined },
 ];
 
@@ -66,7 +66,7 @@ export function tellView(ctx: Ctx): HTMLElement {
     },
   });
 
-  const sightInput = h('input', { type: 'text', lang: ctx.lang, placeholder: ctx.lang === 'bn' ? 'যেমন: বন্ধু' : 'जैसे: क्या', 'aria-label': 'Add a sight word' }) as HTMLInputElement;
+  const sightInput = h('input', { type: 'text', lang: ctx.lang, placeholder: { bn: 'যেমন: বন্ধু', hi: 'जैसे: क्या', mr: 'उदा.: मित्र' }[ctx.lang], 'aria-label': 'Add a sight word' }) as HTMLInputElement;
   const addSight = () => {
     const words = sightInput.value.normalize('NFC').split(/[\s,;।]+/).map((w) => w.trim()).filter(Boolean);
     if (!words.length) return;
@@ -245,7 +245,7 @@ export function checkView(ctx: Ctx, state: CheckState): HTMLElement {
   return h(
     'div',
     { class: 'check card' },
-    h('p', { class: 'muted' }, `Sign ${state.i + 1} · about ${Math.min(order.length, state.onlyJoined ? 40 : 90)} in all · ${state.yes.length} read so far`),
+    h('p', { class: 'muted' }, `Sign ${state.i + 1} of up to ${order.length} · ${state.yes.length} read so far · it stops early after five joined letters in a row are not known`),
     h('div', { class: 'check-glyph', lang: ctx.lang }, unitLabel(u, lib.script)),
     h('p', { class: 'center' }, `Can ${name} say this?`),
     h(

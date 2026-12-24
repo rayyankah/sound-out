@@ -1,7 +1,10 @@
 // What each supported script looks like in Unicode.
 // Indic blocks share one layout, so one table builder serves both scripts.
 
-export type Lang = 'bn' | 'hi';
+export type Lang = 'bn' | 'hi' | 'mr';
+export const LANGS: Lang[] = ['bn', 'hi', 'mr'];
+/** Languages that share a script. */
+export const scriptOf = (l: Lang): 'beng' | 'deva' => (l === 'bn' ? 'beng' : 'deva');
 
 export interface ScriptInfo {
   lang: Lang;
@@ -34,7 +37,8 @@ function range(a: number, b: number): number[] {
 }
 
 function build(lang: Lang): ScriptInfo {
-  const base = lang === 'hi' ? 0x0900 : 0x0980;
+  const deva = lang !== 'bn';
+  const base = deva ? 0x0900 : 0x0980;
   const consonants = new Set(range(base + 0x15, base + 0x39));
   const vowels = new Set([...range(base + 0x04, base + 0x14), base + 0x60, base + 0x61]);
   const signs = new Set([
@@ -48,9 +52,10 @@ function build(lang: Lang): ScriptInfo {
     base + 0x63,
   ]);
   const marks = new Set([base + 0x00, base + 0x01, base + 0x02, base + 0x03]);
-  if (lang === 'hi') {
-    // Precomposed nukta letters (they also arrive as letter + nukta).
+  if (deva) {
+    // Precomposed nukta letters (they also arrive as letter + nukta), and Marathi's candra a.
     for (const c of range(0x0958, 0x095f)) consonants.add(c);
+    vowels.add(0x0972);
   } else {
     // Bangla: ড়, ঢ়, য় and khanda ta (ৎ). Remove unassigned slots.
     for (const c of [0x09dc, 0x09dd, 0x09df, 0x09ce]) consonants.add(c);
@@ -64,8 +69,8 @@ function build(lang: Lang): ScriptInfo {
   for (const c of consonants) signs.delete(c);
   return {
     lang,
-    language: lang === 'hi' ? 'Hindi' : 'Bangla',
-    nativeName: lang === 'hi' ? 'हिन्दी' : 'বাংলা',
+    language: { bn: 'Bangla', hi: 'Hindi', mr: 'Marathi' }[lang],
+    nativeName: { bn: 'বাংলা', hi: 'हिन्दी', mr: 'मराठी' }[lang],
     base,
     virama: String.fromCodePoint(base + 0x4d),
     nukta: String.fromCodePoint(base + 0x3c),
@@ -76,15 +81,16 @@ function build(lang: Lang): ScriptInfo {
     signs,
     marks,
     hasYaPhala: lang === 'bn',
-    carrier: lang === 'hi' ? 'क' : 'ক',
-    words:
-      lang === 'hi'
-        ? { vowel: 'स्वर', letter: 'व्यंजन', sign: 'मात्रा', mark: 'चिह्न', joined: 'संयुक्त अक्षर' }
-        : { vowel: 'স্বরবর্ণ', letter: 'ব্যঞ্জনবর্ণ', sign: 'কার', mark: 'চিহ্ন', joined: 'যুক্তবর্ণ' },
+    carrier: deva ? 'क' : 'ক',
+    words: {
+      bn: { vowel: 'স্বরবর্ণ', letter: 'ব্যঞ্জনবর্ণ', sign: 'কার', mark: 'চিহ্ন', joined: 'যুক্তবর্ণ' },
+      hi: { vowel: 'स्वर', letter: 'व्यंजन', sign: 'मात्रा', mark: 'चिह्न', joined: 'संयुक्त अक्षर' },
+      mr: { vowel: 'स्वर', letter: 'व्यंजन', sign: 'स्वरचिन्ह', mark: 'चिन्ह', joined: 'जोडाक्षर' },
+    }[lang],
   };
 }
 
-export const SCRIPTS: Record<Lang, ScriptInfo> = { bn: build('bn'), hi: build('hi') };
+export const SCRIPTS: Record<Lang, ScriptInfo> = { bn: build('bn'), hi: build('hi'), mr: build('mr') };
 
 /** Characters that belong inside a word of this script. */
 export function isWordChar(ch: string, s: ScriptInfo): boolean {
@@ -101,7 +107,7 @@ export function isWordChar(ch: string, s: ScriptInfo): boolean {
   );
 }
 
-/** Which supported script a text is mostly written in, or null. */
+/** Which supported script a text is mostly written in, or null. Devanagari is reported as 'hi'. */
 export function detectLang(text: string): Lang | null {
   let bn = 0;
   let hi = 0;

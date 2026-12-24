@@ -92,7 +92,7 @@ function curve(lib: Library, order: string[], books: Book[], ks: number[]) {
 const results: any = { made: today(), languages: {} };
 const md: string[] = ['# Measurements', '', `Made by \`npm run measure\` on ${results.made}. Engine: \`src/engine\`. Books: \`public/data\`.`, ''];
 
-for (const lang of ['bn', 'hi'] as const) {
+for (const lang of ['bn', 'hi', 'mr'] as const) {
   const raw = JSON.parse(readFileSync(join(ROOT, 'public', 'data', `${lang}.json`), 'utf8')) as RawLibrary;
   const lib = buildLibrary(raw);
   const tokens = lib.books.reduce((n, b) => n + b.tokens.length, 0);
@@ -100,7 +100,7 @@ for (const lang of ['bn', 'hi'] as const) {
   const distinct = lib.units.filter(isJoined).length;
   const class1 = { known: presetUnits(lib, 'class1'), sight: new Set<string>() };
   const r: any = { books: lib.books.length, words: tokens, joinedWordShare: pct(allJoined / tokens), distinctJoined: distinct, levels: {} };
-  const name = lang === 'bn' ? 'Bangla' : 'Hindi';
+  const name = ({ bn: 'Bangla', hi: 'Hindi', mr: 'Marathi' } as const)[lang];
   md.push(`## ${name}`, '', `${lib.books.length} books, ${tokens.toLocaleString('en')} words. ${pct(allJoined / tokens)}% of words have a joined letter or a ra/ya sign. ${distinct} different ones appear.`, '');
   md.push('| Publisher level | Books | Median words | Words with a joined letter (median book) | Pages with one (median book) | End-of-Class-1 child can sound out (median book) | Books at 90%+ | Books at 95%+ |', '|---|---|---|---|---|---|---|---|');
   for (const by of ['StoryWeaver', 'Global Storybooks']) {

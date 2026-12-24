@@ -203,7 +203,7 @@ export function unitName(u: string, s: ScriptInfo): string {
   if (k === 'phala') {
     const b = u.slice(2);
     if (b === 'reph') return s.lang === 'bn' ? 'reph (রেফ)' : 'reph (रेफ)';
-    if (b === 'ra') return s.lang === 'bn' ? 'ra sign (র-ফলা)' : 'ra sign (र)';
+    if (b === 'ra') return s.lang === 'bn' ? 'ra sign (র-ফলা)' : 'ra sign (्र)';
     return 'ya sign (য-ফলা)';
   }
   if (k === 'vowel') return 'vowel';

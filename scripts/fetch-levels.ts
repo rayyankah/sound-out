@@ -6,7 +6,7 @@ import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { CACHE, ROOT, ensureSources, today } from './sources.ts';
 
-const LANGS = { bn: 'Bengali', hi: 'Hindi' } as const;
+const LANGS = { bn: 'Bengali', hi: 'Hindi', mr: 'Marathi' } as const;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function getJson(url: string): Promise<any> {
@@ -55,7 +55,7 @@ async function aspLevels() {
 ensureSources();
 const levels = {
   fetched: today(),
-  pratham: { bn: await prathamLevels('bn'), hi: await prathamLevels('hi') },
+  pratham: { bn: await prathamLevels('bn'), hi: await prathamLevels('hi'), mr: await prathamLevels('mr') },
   asp: await aspLevels(),
 };
 mkdirSync(join(ROOT, 'data'), { recursive: true });

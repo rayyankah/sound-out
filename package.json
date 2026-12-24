@@ -28,6 +28,7 @@
     "@fontsource/noto-sans-devanagari": "^5.2.0",
     "@fontsource/noto-serif": "^5.2.0",
     "@fontsource/noto-serif-bengali": "^5.2.0",
-    "@fontsource/noto-serif-devanagari": "^5.2.0"
+    "@fontsource/noto-serif-devanagari": "^5.2.0",
+    "qrcode-generator": "^1.4.4"
   }
 }

@@ -27,3 +27,13 @@ Every disagreement, most frequent first (up to 30):
 | लड्‌डू | 2 | ल|ड्‌डू | ल|ड्‌|डू |
 | गड्‌डाः | 1 | ग|ड्‌डाः | ग|ड्‌|डाः |
 
+## Marathi
+
+Same boundaries for 57,214 of 57,215 words (100.00%), 13,228 of 13,229 distinct words.
+
+Every disagreement, most frequent first (up to 30):
+
+| Word | Times | Ours | Unicode |
+|---|---|---|---|
+| तु्म्ही | 1 | तु्|म्ही | तु्म्ही |
+

@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { ROOT, today } from './sources.ts';
 import { buildLibrary, type RawLibrary } from '../src/engine/library.ts';
 
-export function compare(lang: 'bn' | 'hi') {
+export function compare(lang: 'bn' | 'hi' | 'mr') {
   const raw = JSON.parse(readFileSync(join(ROOT, 'public', 'data', `${lang}.json`), 'utf8')) as RawLibrary;
   const lib = buildLibrary(raw);
   const seg = new Intl.Segmenter(lang, { granularity: 'grapheme' });
@@ -32,10 +32,10 @@ export function compare(lang: 'bn' | 'hi') {
 if (process.argv[1]?.endsWith('check-unicode.ts')) {
   const out: any = { made: today(), icu: process.versions.icu, unicode: process.versions.unicode, languages: {} };
   const md = ['# Our splitter against the Unicode standard', '', `Made ${out.made} with Node ${process.version} (ICU ${out.icu}, Unicode ${out.unicode}). For each distinct word, our akshara boundaries are compared with \`Intl.Segmenter\` grapheme clusters.`, ''];
-  for (const lang of ['bn', 'hi'] as const) {
+  for (const lang of ['bn', 'hi', 'mr'] as const) {
     const r = compare(lang);
     out.languages[lang] = { words: r.words, agreeWords: r.agreeWords, types: r.types, typesAgree: r.typesAgree, examples: r.diffs.slice(0, 30) };
-    md.push(`## ${lang === 'bn' ? 'Bangla' : 'Hindi'}`, '', `Same boundaries for ${r.agreeWords.toLocaleString('en')} of ${r.words.toLocaleString('en')} words (${(100 * r.share).toFixed(2)}%), ${r.typesAgree.toLocaleString('en')} of ${r.types.toLocaleString('en')} distinct words.`, '');
+    md.push(`## ${({ bn: 'Bangla', hi: 'Hindi', mr: 'Marathi' } as const)[lang]}`, '', `Same boundaries for ${r.agreeWords.toLocaleString('en')} of ${r.words.toLocaleString('en')} words (${(100 * r.share).toFixed(2)}%), ${r.typesAgree.toLocaleString('en')} of ${r.types.toLocaleString('en')} distinct words.`, '');
     if (r.diffs.length) {
       md.push('Every disagreement, most frequent first (up to 30):', '', '| Word | Times | Ours | Unicode |', '|---|---|---|---|');
       for (const d of r.diffs.slice(0, 30)) md.push(`| ${d.word} | ${d.count} | ${d.ours} | ${d.unicode} |`);

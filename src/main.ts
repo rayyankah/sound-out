@@ -15,7 +15,7 @@ import './styles.css';
 import { h } from './ui/dom.ts';
 import type { Ctx } from './ctx.ts';
 import { SAMPLE } from './ctx.ts';
-import type { Lang } from './engine/scripts.ts';
+import { LANGS, SCRIPTS, type Lang } from './engine/scripts.ts';
 import { buildLibrary, presetUnits, shelf, type Library, type RawLibrary, type Book } from './engine/library.ts';
 import { loadStore, saveStore, newId, type ChildRecord } from './state.ts';
 import { lookView } from './ui/look.ts';
@@ -24,6 +24,7 @@ import { shelfView } from './ui/shelf.ts';
 import { nextView } from './ui/next.ts';
 import { practiseView } from './ui/practise.ts';
 import { evidenceView } from './ui/evidence.ts';
+import { importView, childFrom } from './ui/share.ts';
 
 const app = document.getElementById('app')!;
 const libs: Partial<Record<Lang, Library>> = {};
@@ -35,7 +36,7 @@ let saveWarned = false;
 async function getLib(lang: Lang): Promise<Library> {
   if (libs[lang]) return libs[lang]!;
   const r = await fetch(`./data/${lang}.json`);
-  if (!r.ok) throw new Error(`The ${lang === 'bn' ? 'Bangla' : 'Hindi'} books could not be loaded (${r.status}).`);
+  if (!r.ok) throw new Error(`The ${SCRIPTS[lang].language} books could not be loaded (${r.status}).`);
   const raw = (await r.json()) as RawLibrary;
   libs[lang] = buildLibrary(raw);
   return libs[lang]!;
@@ -125,13 +126,13 @@ function header(ctx: Ctx, route: string) {
         'div',
         { class: 'child-bar' },
         h('span', null, h('strong', null, name), ctx.child.sample ? h('span', { class: 'muted' }, ' · made-up child') : null, h('span', { class: 'muted' }, ` · ${ctx.child.known.length} signs`)),
-        h('a', { href: '#/tell', class: 'small' }, ctx.child.sample ? 'Use your own child' : 'Change'),
+        h('a', { href: '#/tell', class: 'small' }, ctx.child.sample ? 'Set up your own child' : 'Change'),
       ),
       h(
         'div',
         { class: 'lang', role: 'group', 'aria-label': 'Language of the books' },
-        ...(['bn', 'hi'] as const).map((l) =>
-          h('button', { type: 'button', class: 'lang-btn' + (ctx.lang === l ? ' on' : ''), 'aria-pressed': String(ctx.lang === l), lang: l, onclick: () => ctx.lang !== l && ctx.setLang(l) }, l === 'bn' ? 'বাংলা' : 'हिन्दी'),
+        ...LANGS.map((l) =>
+          h('button', { type: 'button', class: 'lang-btn' + (ctx.lang === l ? ' on' : ''), 'aria-pressed': String(ctx.lang === l), lang: l, title: SCRIPTS[l].language, onclick: () => ctx.lang !== l && ctx.setLang(l) }, SCRIPTS[l].nativeName),
         ),
       ),
     ),
@@ -150,7 +151,7 @@ async function render(scrollTop = false) {
   const lang = store.lang;
   let lib: Library;
   try {
-    if (!libs[lang]) app.replaceChildren(h('div', { class: 'loading' }, h('p', null, `Loading the ${lang === 'bn' ? 'Bangla' : 'Hindi'} books…`)));
+    if (!libs[lang]) app.replaceChildren(h('div', { class: 'loading' }, h('p', null, `Loading the ${SCRIPTS[lang].language} books…`)));
     lib = await getLib(lang);
     if (!measure) {
       try {
@@ -189,6 +190,18 @@ async function render(scrollTop = false) {
     case 'evidence':
       view = evidenceView(ctx);
       break;
+    case 'import':
+      view = importView(ctx, parts.slice(1).join('/'), async (p) => {
+        const lib2 = await getLib(p.l);
+        const child = childFrom(p, presetUnits(lib2, 'class1'));
+        child.history.push({ t: new Date().toISOString(), what: 'Opened from a shared link', ...counts(lib2, child) });
+        store.children[p.l].push(child);
+        store.active[p.l] = child.id;
+        store.lang = p.l;
+        saveStore(store);
+        location.hash = '#/shelf';
+      });
+      break;
     default:
       view = lookView(ctx, parts[1], Number(parts[2]) || 1);
   }
@@ -204,6 +217,11 @@ function footer(ctx: Ctx) {
     h('p', null, `Books: ${ctx.lib.books.length} open-licensed ${ctx.lib.script.language} stories from Pratham Books and the African Storybook, CC BY. Lists stay in this browser. No account, no tracking.`),
     h('p', null, 'Made for ConstructEd 2026 · ', h('a', { href: 'https://github.com/rayyankah/sound-out', target: '_blank', rel: 'noopener' }, 'Code and data')),
   );
+}
+
+// Works offline after the first visit: the service worker keeps the app, the books and the fonts.
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 }
 
 let lastRoute = '';

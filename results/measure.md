@@ -65,3 +65,30 @@ Splitter check: our akshara boundaries match Unicode 16.0 grapheme clusters for 
 
 For the End-of-Class-1 child, a StoryWeaver Level 1 book picked at random is at 90% or more 36 times in 44. Every book on Sound Out's "easy now" and "with help" shelf is, by construction.
 
+## Marathi
+
+135 books, 57,215 words. 22.5% of words have a joined letter or a ra/ya sign. 168 different ones appear.
+
+| Publisher level | Books | Median words | Words with a joined letter (median book) | Pages with one (median book) | End-of-Class-1 child can sound out (median book) | Books at 90%+ | Books at 95%+ |
+|---|---|---|---|---|---|---|---|
+| StoryWeaver 1 | 40 | 107 | 15.2% | 81.8% | 84.8% | 10 | 2 |
+| StoryWeaver 2 | 49 | 270 | 19.6% | 100% | 80.4% | 4 | 1 |
+| StoryWeaver 3 | 24 | 846.5 | 25.5% | 100% | 74.5% | 0 | 0 |
+| StoryWeaver 4 | 7 | 1472 | 25.2% | 100% | 74.8% | 0 | 0 |
+
+For the same End-of-Class-1 child, 17 of all 135 books are at 90% or more, and 4 at 95% or more.
+
+Teaching order: share of words a child can sound out after the first N signs (order learned on half the books, tested on the other half, averaged over both halves).
+
+| Order | 10 | 20 | 30 | 40 | 50 | 60 | 80 |
+|---|---|---|---|---|---|---|---|
+| Alphabet chart (vowels, letters, then signs, then joined letters) | 0.4% | 1.1% | 1.4% | 3.7% | 6.4% | 58.4% | 82.1% |
+| Most used first | 8.5% | 30.7% | 55.8% | 75.1% | 85.6% | 91.2% | 95.6% |
+| Greedy: unlock the most words next | 10.7% | 30.7% | 55.9% | 74.9% | 86.1% | 91.3% | 95.6% |
+
+The greedy order is within a point or two of "most used first". The big difference is between the chart and either of them.
+
+Splitter check: our akshara boundaries match Unicode 16.0 grapheme clusters for 57,214 of 57,215 words (100%). Details in results/unicode-check.md.
+
+For the End-of-Class-1 child, a StoryWeaver Level 1 book picked at random is at 90% or more 10 times in 40. Every book on Sound Out's "easy now" and "with help" shelf is, by construction.
+

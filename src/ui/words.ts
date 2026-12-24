@@ -23,15 +23,38 @@ export function wordEl(ctx: Ctx, t: WordType, ti: number): HTMLElement {
   return h('button', { class: 'w no', 'data-t': ti, type: 'button', title: 'Has a sign not learned yet' }, ...kids);
 }
 
-export function pageEl(ctx: Ctx, segs: PageSeg[], onWord: (ti: number) => void): HTMLElement {
+export interface PageOpts {
+  onWord: (ti: number, pos: number) => void;
+  first: number; // position of this page's first word in the book
+  reading?: Set<number> | null; // listening mode: no predictions shown, missed words marked
+  lifted?: Set<number>; // words that just became readable
+}
+
+export function pageEl(ctx: Ctx, segs: PageSeg[], o: PageOpts): HTMLElement {
   const p = h('div', { class: 'page-text', lang: ctx.lang });
+  let pos = o.first;
   for (const s of segs) {
-    if (s.type < 0) p.append(s.text);
-    else p.append(wordEl(ctx, ctx.lib.types[s.type], s.type));
+    if (s.type < 0) {
+      p.append(s.text);
+      continue;
+    }
+    const t = ctx.lib.types[s.type];
+    let el: HTMLElement;
+    if (o.reading) {
+      const missed = o.reading.has(pos);
+      el = h('button', { class: 'w read' + (missed ? ' missed' : ''), type: 'button', 'aria-pressed': String(missed), title: missed ? 'Marked as missed. Tap again to undo.' : 'Tap if she misses this word' }, t.text);
+    } else {
+      el = wordEl(ctx, t, s.type);
+      if (o.lifted?.has(s.type)) el.classList.add('lifted');
+    }
+    el.dataset.t = String(s.type);
+    el.dataset.p = String(pos);
+    p.append(el);
+    pos++;
   }
   p.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest('button.w') as HTMLElement | null;
-    if (b) onWord(Number(b.dataset.t));
+    if (b) o.onWord(Number(b.dataset.t), Number(b.dataset.p));
   });
   return p;
 }

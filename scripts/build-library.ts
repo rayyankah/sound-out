@@ -14,6 +14,10 @@ export interface BookOut {
   licence: string;
   url: string;
   pages: string[];
+  english: string[] | null;
+  englishTitle: string | null;
+  cover: string | null;
+  pics: (string | null)[] | null;
 }
 
 function parse(md: string) {
@@ -48,11 +52,40 @@ function licenceOf(raw: string | undefined): string | null {
   return null;
 }
 
+const RAW = 'https://raw.githubusercontent.com/global-asp';
+
+/** English pages of the same Pratham story, if the English edition has the same number of pages. */
+function englishOf(num: string, pageCount: number): string[] | null {
+  const dir = join(CACHE, 'pb-source', 'en');
+  const f = readdirSync(dir).find((x) => x.startsWith(num + '_'));
+  if (!f) return null;
+  const en = parse(readFileSync(join(dir, f), 'utf8'));
+  return en.pages.length === pageCount ? en.pages : null;
+}
+
+// The image bank's file numbers are not always in page order, so page pictures are only used
+// where the order was checked by eye against the English text. Picture number for each page:
+const CHECKED_PICTURES: Record<string, number[]> = {
+  'pb-0064': [3, 6, 7, 8, 9, 10, 11, 12, 2, 5, 4],
+};
+
+function picturesOf(kind: 'pb' | 'asp', num: string, pageCount: number, images: any): (string | null)[] | null {
+  const order = CHECKED_PICTURES[`${kind}-${num}`];
+  const info = images[kind]?.[num];
+  if (!order || !info || order.length !== pageCount || !order.every((k) => info.ok.includes(k))) return null;
+  const local = existsSync(join(ROOT, 'public', 'books', `${kind}-${num}`));
+  return order.map((k) => {
+    const name = String(k).padStart(2, '0') + '.jpg';
+    return local ? `./books/${kind}-${num}/${name}` : `${RAW}/pb-imagebank/master/medium/${num}/${name}`;
+  });
+}
+
 export function buildLibrary() {
   ensureSources();
   const levels = JSON.parse(readFileSync(join(ROOT, 'data', 'levels.json'), 'utf8'));
+  const images = existsSync(join(ROOT, 'data', 'images.json')) ? JSON.parse(readFileSync(join(ROOT, 'data', 'images.json'), 'utf8')) : { pb: {}, asp: {} };
   const summary: Record<string, { books: number; skipped: number }> = {};
-  for (const lang of ['bn', 'hi'] as const) {
+  for (const lang of ['bn', 'hi', 'mr'] as const) {
     const books: BookOut[] = [];
     let skipped = 0;
     for (const src of SOURCES) {
@@ -70,7 +103,7 @@ export function buildLibrary() {
         let levelBy: string | null = null;
         let url = `${src.repo}/blob/${src.commit}/${lang}/${encodeURIComponent(f)}`;
         if (src.key === 'pratham') {
-          const m = levels.pratham[lang][f];
+          const m = levels.pratham[lang]?.[f];
           if (m) {
             level = m.level;
             levelBy = 'StoryWeaver';
@@ -84,8 +117,10 @@ export function buildLibrary() {
           .filter((k) => meta[k])
           .map((k) => `${k[0].toUpperCase() + k.slice(1)}: ${meta[k]}`)
           .join(' · ');
+        const kind = src.key === 'pratham' ? 'pb' : 'asp';
+        const enPages = kind === 'pb' ? englishOf(num, pages.length) : null;
         books.push({
-          id: `${src.key === 'pratham' ? 'pb' : 'asp'}-${num}`,
+          id: `${kind}-${num}`,
           title: title.normalize('NFC'),
           level,
           levelBy,
@@ -94,6 +129,10 @@ export function buildLibrary() {
           licence,
           url,
           pages: pages.map((p) => p.normalize('NFC')),
+          english: enPages,
+          englishTitle: enPages ? parse(readFileSync(join(CACHE, 'pb-source', 'en', readdirSync(join(CACHE, 'pb-source', 'en')).find((x) => x.startsWith(num + '_'))!), 'utf8')).title : null,
+          cover: existsSync(join(ROOT, 'public', 'covers', `${kind}-${num}.jpg`)) ? `./covers/${kind}-${num}.jpg` : null,
+          pics: picturesOf(kind, num, pages.length, images),
         });
       }
     }

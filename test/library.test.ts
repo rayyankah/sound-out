@@ -70,12 +70,12 @@ describe('counting on a tiny library', () => {
 });
 
 describe('the real library', () => {
-  for (const lang of ['bn', 'hi'] as const) {
+  for (const lang of ['bn', 'hi', 'mr'] as const) {
     const raw = JSON.parse(readFileSync(join(__dirname, '..', 'public', 'data', `${lang}.json`), 'utf8')) as RawLibrary;
     const lib = buildLibrary(raw);
     it(`${lang}: every book loads with words`, () => {
       expect(lib.books.length).toBe(raw.books.length);
-      expect(lib.books.length).toBeGreaterThan(lang === 'bn' ? 60 : 150);
+      expect(lib.books.length).toBeGreaterThan({ bn: 60, hi: 150, mr: 100 }[lang]);
       for (const b of lib.books) expect(b.tokens.length).toBeGreaterThan(0);
     });
     it(`${lang}: a child who knows everything can sound out every word`, () => {
@@ -102,9 +102,30 @@ describe('the real library', () => {
 describe('outside check against Unicode grapheme rules', () => {
   it('our akshara boundaries match Intl.Segmenter for at least 99.9% of words', async () => {
     const { compare } = await import('../scripts/check-unicode.ts');
-    for (const lang of ['bn', 'hi'] as const) {
+    for (const lang of ['bn', 'hi', 'mr'] as const) {
       const r = compare(lang);
       expect(r.share).toBeGreaterThan(0.999);
     }
+  });
+});
+
+describe('running record: listening to a child read', () => {
+  const lib = buildLibrary(tiny);
+  const all = ['V:আ', 'V:অ', 'V:এ', 'C:ম', 'C:ক', 'C:ল', 'C:ন', 'C:ত', 'C:ট', 'K:ি', 'K:া'];
+  const book = lib.books[1]; // অন্তত অন্তত অন্তত কলম।
+  it('a word read correctly that has an unknown sign means she knows that sign', async () => {
+    const { runningRecord } = await import('../src/engine/library.ts');
+    const r = runningRecord(lib, book, child(all), [0, 1, 2, 3], new Set());
+    expect(r.correct).toBe(4);
+    expect(r.accuracy).toBe(1);
+    expect(r.predicted).toBe(0.25);
+    expect(r.learned.map((x) => x.unit)).toEqual(['J:ন্ত']);
+  });
+  it('a known sign that is missed every time becomes doubtful', async () => {
+    const { runningRecord } = await import('../src/engine/library.ts');
+    const r = runningRecord(lib, book, child([...all, 'J:ন্ত']), [0, 1, 2, 3], new Set([0, 1, 2]));
+    expect(r.correct).toBe(1);
+    expect(r.doubtful.map((x) => x.unit)).toContain('J:ন্ত');
+    expect(r.doubtful.map((x) => x.unit)).not.toContain('C:ক'); // ক was read correctly in কলম
   });
 });

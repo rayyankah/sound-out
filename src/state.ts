@@ -27,7 +27,7 @@ export interface Stored {
 const KEY = 'soundout.v1';
 
 export function emptyStore(): Stored {
-  return { v: 1, lang: 'bn', children: { bn: [], hi: [] }, active: { bn: '', hi: '' } };
+  return { v: 1, lang: 'bn', children: { bn: [], hi: [], mr: [] }, active: { bn: '', hi: '', mr: '' } };
 }
 
 function isChild(x: any): x is ChildRecord {
@@ -49,8 +49,8 @@ export function loadStore(): Stored {
     const s = JSON.parse(raw);
     if (s?.v !== 1) return emptyStore();
     const out = emptyStore();
-    out.lang = s.lang === 'hi' ? 'hi' : 'bn';
-    for (const l of ['bn', 'hi'] as const) {
+    out.lang = s.lang === 'hi' || s.lang === 'mr' ? s.lang : 'bn';
+    for (const l of ['bn', 'hi', 'mr'] as const) {
       out.children[l] = (s.children?.[l] || []).filter(isChild);
       out.active[l] = typeof s.active?.[l] === 'string' ? s.active[l] : '';
     }
@@ -85,7 +85,7 @@ export function importChild(text: string): { lang: Lang; child: ChildRecord } | 
   } catch {
     return 'This file is not a Sound Out list. It could not be read as JSON.';
   }
-  if (d?.app !== 'Sound Out' || !isChild(d.child) || (d.lang !== 'bn' && d.lang !== 'hi')) {
+  if (d?.app !== 'Sound Out' || !isChild(d.child) || !['bn', 'hi', 'mr'].includes(d.lang)) {
     return 'This file is not a Sound Out list.';
   }
   const child: ChildRecord = {

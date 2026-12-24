@@ -3,7 +3,8 @@ import { h, pct, svg } from './dom.ts';
 import type { Ctx } from '../ctx.ts';
 import { shelf, type BookStat, type Band } from '../engine/library.ts';
 import type { ChildRecord } from '../state.ts';
-import { bandPill, levelText } from './look.ts';
+import { bandPill, levelText, coverEl } from './look.ts';
+import { shareCard } from './share.ts';
 
 let filter: Band | 'all' = 'all';
 
@@ -38,7 +39,7 @@ function groupShelf(ctx: Ctx, kids: ChildRecord[]): Row[] {
       }
       return { ...worst, lowest: who };
     })
-    .sort((a, b) => b.share - a.share || a.total - b.total || (a.book.id < b.book.id ? -1 : 1));
+    .sort((a, b) => b.share - a.share || b.total - a.total || (a.book.id < b.book.id ? -1 : 1));
 }
 
 export function shelfView(ctx: Ctx): HTMLElement {
@@ -95,7 +96,8 @@ export function shelfView(ctx: Ctx): HTMLElement {
     h(
       'li',
       { class: 'shelf-row' },
-      h('a', { class: 'shelf-title', href: `#/look/${x.book.id}/1`, lang: ctx.lang }, x.book.title),
+      h('a', { class: 'shelf-cover', href: `#/look/${x.book.id}/1`, tabindex: -1, 'aria-hidden': 'true' }, coverEl(x.book, 'row-cover') || h('span', { class: 'no-cover' })),
+      h('a', { class: 'shelf-title', href: `#/look/${x.book.id}/1` }, h('span', { lang: ctx.lang }, x.book.title), x.book.englishTitle ? h('span', { class: 'shelf-en' }, x.book.englishTitle) : null),
       h('span', { class: 'shelf-level muted small' }, levelText(x.book)),
       h('span', { class: 'shelf-bar' }, bar(x.share), h('span', { class: 'shelf-pct' }, pct(x.share))),
       bandPill(x.band, true),
@@ -125,10 +127,16 @@ export function shelfView(ctx: Ctx): HTMLElement {
             `The publisher's level and ${name}'s band often disagree: ${l1NotYet} of the ${l1.length} books labelled Level 1 are not yet right for ${name}, while ${higherEasy} books labelled Level 2 or higher are.`,
           )
         : null,
-      h('div', { class: 'tabs', role: 'group', 'aria-label': 'Show' }, tab('all', 'All'), tab('easy', 'Easy now'), tab('help', 'With help'), tab('notyet', 'Not yet')),
+      h(
+        'div',
+        { class: 'shelf-tools' },
+        h('div', { class: 'tabs', role: 'group', 'aria-label': 'Show' }, tab('all', 'All'), tab('easy', 'Easy now'), tab('help', 'With help'), tab('notyet', 'Not yet')),
+        h('button', { class: 'btn ghost no-print', type: 'button', onclick: () => window.print() }, inGroup ? 'Print this list' : `Print ${name}'s list`),
+      ),
     ),
     h('ul', { class: 'shelf-list card' }, ...(rows.length ? rows.map(row) : [h('li', { class: 'muted pad' }, 'No books in this group yet.')])),
     inGroup ? null : historyCard(ctx),
+    inGroup ? null : shareCard(ctx),
   );
 }
 
