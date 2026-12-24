@@ -42,7 +42,7 @@ export function pageEl(ctx: Ctx, segs: PageSeg[], o: PageOpts): HTMLElement {
     let el: HTMLElement;
     if (o.reading) {
       const missed = o.reading.has(pos);
-      el = h('button', { class: 'w read' + (missed ? ' missed' : ''), type: 'button', 'aria-pressed': String(missed), title: missed ? 'Marked as missed. Tap again to undo.' : 'Tap if she misses this word' }, t.text);
+      el = h('button', { class: 'w read' + (missed ? ' missed' : ''), type: 'button', 'aria-pressed': String(missed), title: missed ? 'Marked as missed. Tap again to undo.' : 'Tap if this word is missed' }, t.text);
     } else {
       el = wordEl(ctx, t, s.type);
       if (o.lifted?.has(s.type)) el.classList.add('lifted');

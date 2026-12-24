@@ -110,8 +110,8 @@ export function nextView(ctx: Ctx): HTMLElement {
             'ul',
             { class: 'small' },
             chartNext ? h('li', null, 'Next on the alphabet chart: ', h('span', { lang: ctx.lang, class: 'eg' }, unitLabel(chartNext, lib.script)), ` would add ${gainOf(chartNext)} word${gainOf(chartNext) === 1 ? '' : 's'} here.`) : null,
-            freqNext ? h('li', null, 'Most used sign she lacks: '.replace('she', name), h('span', { lang: ctx.lang, class: 'eg' }, unitLabel(freqNext, lib.script)), ` would add ${gainOf(freqNext)} word${gainOf(freqNext) === 1 ? '' : 's'} here.`) : null,
-            h('li', null, 'Sound Out’s first choice: ', h('span', { lang: ctx.lang, class: 'eg' }, unitLabel(sug[0].unit, lib.script)), ` adds ${sug[0].words}.`, freqNext === sug[0].unit ? ' Here it is the same as "most used". Counting in her own next books is what changes the answer.'.replace('her', `${name}'s`) : ''),
+            freqNext ? h('li', null, `Most used sign ${name} lacks: `, h('span', { lang: ctx.lang, class: 'eg' }, unitLabel(freqNext, lib.script)), ` would add ${gainOf(freqNext)} word${gainOf(freqNext) === 1 ? '' : 's'} here.`) : null,
+            h('li', null, 'Sound Out’s first choice: ', h('span', { lang: ctx.lang, class: 'eg' }, unitLabel(sug[0].unit, lib.script)), ` adds ${sug[0].words}.`, freqNext === sug[0].unit ? ` Here it is the same as "most used". Counting in ${name}'s own next books is what changes the answer.` : ''),
           ),
           h('p', { class: 'muted small' }, 'Across all books, "most used first" is a strong rule. On the evidence page we show that our greedy order beats it by under two points, so the value is in counting the books this child will read next, not in a cleverer global order.'),
         )

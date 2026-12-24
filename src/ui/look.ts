@@ -226,7 +226,7 @@ export function lookView(ctx: Ctx, bookId?: string, pageNo = 1): HTMLElement {
           onclick: () => {
             const add = [...listen!.picks].filter((k) => k[0] === '+').map((k) => k.slice(1));
             const del = new Set([...listen!.picks].filter((k) => k[0] === '-').map((k) => k.slice(1)));
-            const title = book.pasted ? 'her own text' : `“${book.title}”`;
+            const title = book.pasted ? 'a pasted text' : `“${book.title}”`;
             ctx.update(`Read ${title} aloud: ${pct(r.accuracy)} correct (expected ${pct(r.predicted)})`, (ch) => {
               ch.known = [...new Set([...ch.known.filter((u) => !del.has(u)), ...add])];
             });

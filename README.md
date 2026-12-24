@@ -16,18 +16,18 @@ Books for beginners are levelled by length, sentences and topic. Nobody counts t
 
 - Of 97 books that StoryWeaver labels **Level 1**, a child who knows every letter, vowel sign and mark, but no joined letters yet, can sound out 90% of the words in only **52**. Below 90%, a text is usually too hard to read alone.
 - In Bangla, the median Level 1 book has a joined letter in **13%** of its words, about one word in eight. At Level 3 it is 13.5%. In Marathi it is 15.2% at Level 1. In Hindi it is 5.7%.
-- In the Level 1 book "My Friends", the word *friend* is the one she can't sound out, in all three editions: বন্ধু, दोस्त and मित्र.
+- In the Level 1 book "My Friends", the word *friend* is the one he can't sound out, in all three editions: বন্ধু, दोस्त and मित्र.
 
 An adult who reads well no longer sees joined letters as hard, so the adult choosing the book doesn't see what stops the child. In 2024 only 23.4% of Class 3 children in government schools in rural India could read a Class 2 text ([ASER 2024](https://asercentre.org/wp-content/uploads/2022/12/ASER-2024-National-findings.pdf)).
 
 ## What it does
 
 1. **Tell** it what the child knows: start from a common point, tap signs on the chart, or run a quick check with the child beside you.
-2. **Look** at any book through her eyes. Words with a sign she hasn't learned are underlined, and the sign is marked. The book's own pictures and its English edition are shown beside the pages, so you can follow it without reading the script.
-3. **Listen** to her read. Tap the words she misses. Sound Out gives her real accuracy, compares it with what it expected, and shows which signs she has clearly learned or not, with the words as evidence. One press updates her list.
-4. **Find** her shelf: all the books in her language sorted for her, with the publisher's level beside each. Or a shelf for a whole group, judged by the child who would find each book hardest.
-5. **Choose** the next sign: the one that unlocks the most words in her next books. Every count is exact: learn it and the shelf goes up by that much.
-6. **Practise** with a printable card of real words and sentences from the books, and **take her list home**: a link and a QR code open it on a parent's phone.
+2. **Look** at any book through his eyes. Words with a sign he hasn't learned are underlined, and the sign is marked. The book's own pictures and its English edition are shown beside the pages, so you can follow it without reading the script.
+3. **Listen** to him read. Tap the words he misses. Sound Out gives his real accuracy, compares it with what it expected, and shows which signs he has clearly learned or not, with the words as evidence. One press updates his list.
+4. **Find** his shelf: all the books in his language sorted for him, with the publisher's level beside each. Or a shelf for a whole group, judged by the child who would find each book hardest.
+5. **Choose** the next sign: the one that unlocks the most words in his next books. Every count is exact: learn it and the shelf goes up by that much.
+6. **Practise** with a printable card of real words and sentences from the books, and **take his list home**: a link and a QR code open it on a parent's phone.
 
 ## How it decides
 
