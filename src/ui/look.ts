@@ -243,9 +243,9 @@ export function lookView(ctx: Ctx, bookId?: string, pageNo = 1): HTMLElement {
       'aside',
       { class: 'stat-col card' },
       ...statTop,
+      h('button', { class: 'btn ghost listen-btn', type: 'button', onclick: () => ((listen = { book: book.id, missed: new Set(), result: null, picks: new Set() }), ctx.redraw()) }, `Listen to ${name} read it`),
       blockers.length ? h('ul', { class: 'blockers only-narrow first-blocker' }, blockRow(blockers[0][0], blockers[0][1])) : null,
       h('div', { class: 'only-wide' }, ...blockPart(), shelfLine()),
-      h('button', { class: 'btn ghost listen-btn', type: 'button', onclick: () => ((listen = { book: book.id, missed: new Set(), result: null, picks: new Set() }), ctx.redraw()) }, `Listen to ${name} read it`),
     );
   }
   const lower = listen ? null : h('section', { class: 'card only-narrow' }, ...blockPart(), shelfLine());
