@@ -153,7 +153,7 @@ for (const lang of ['bn', 'hi', 'mr'] as const) {
   md.push('', 'The greedy order is within a point or two of "most used first". The big difference is between the chart and either of them.', '');
   // Outside check of the splitter against Unicode's own grapheme rules (details: npm run check-unicode).
   const u = compare(lang);
-  r.unicodeCheck = { words: u.words, agreeWords: u.agreeWords, share: Math.round(u.share * 10000) / 100, unicode: process.versions.unicode };
+  r.unicodeCheck = { words: u.words, agreeWords: u.agreeWords, share: Math.floor(u.share * 10000) / 100, unicode: process.versions.unicode };
   md.push(`Splitter check: our akshara boundaries match Unicode ${process.versions.unicode} grapheme clusters for ${u.agreeWords.toLocaleString('en')} of ${u.words.toLocaleString('en')} words (${r.unicodeCheck.share}%). Details in results/unicode-check.md.`, '');
   // The simple alternative a teacher uses today: pick a book labelled Level 1.
   const sw1 = lib.books.filter((b) => b.levelBy === 'StoryWeaver' && b.level === '1');

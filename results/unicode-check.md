@@ -29,7 +29,7 @@ Every disagreement, most frequent first (up to 30):
 
 ## Marathi
 
-Same boundaries for 57,214 of 57,215 words (100.00%), 13,228 of 13,229 distinct words.
+Same boundaries for 57,214 of 57,215 words (99.99%), 13,228 of 13,229 distinct words.
 
 Every disagreement, most frequent first (up to 30):
 

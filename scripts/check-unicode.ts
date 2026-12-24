@@ -35,7 +35,7 @@ if (process.argv[1]?.endsWith('check-unicode.ts')) {
   for (const lang of ['bn', 'hi', 'mr'] as const) {
     const r = compare(lang);
     out.languages[lang] = { words: r.words, agreeWords: r.agreeWords, types: r.types, typesAgree: r.typesAgree, examples: r.diffs.slice(0, 30) };
-    md.push(`## ${({ bn: 'Bangla', hi: 'Hindi', mr: 'Marathi' } as const)[lang]}`, '', `Same boundaries for ${r.agreeWords.toLocaleString('en')} of ${r.words.toLocaleString('en')} words (${(100 * r.share).toFixed(2)}%), ${r.typesAgree.toLocaleString('en')} of ${r.types.toLocaleString('en')} distinct words.`, '');
+    md.push(`## ${({ bn: 'Bangla', hi: 'Hindi', mr: 'Marathi' } as const)[lang]}`, '', `Same boundaries for ${r.agreeWords.toLocaleString('en')} of ${r.words.toLocaleString('en')} words (${(Math.floor(10000 * r.share) / 100).toFixed(2)}%), ${r.typesAgree.toLocaleString('en')} of ${r.types.toLocaleString('en')} distinct words.`, '');
     if (r.diffs.length) {
       md.push('Every disagreement, most frequent first (up to 30):', '', '| Word | Times | Ours | Unicode |', '|---|---|---|---|');
       for (const d of r.diffs.slice(0, 30)) md.push(`| ${d.word} | ${d.count} | ${d.ours} | ${d.unicode} |`);

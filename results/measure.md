@@ -88,7 +88,7 @@ Teaching order: share of words a child can sound out after the first N signs (or
 
 The greedy order is within a point or two of "most used first". The big difference is between the chart and either of them.
 
-Splitter check: our akshara boundaries match Unicode 16.0 grapheme clusters for 57,214 of 57,215 words (100%). Details in results/unicode-check.md.
+Splitter check: our akshara boundaries match Unicode 16.0 grapheme clusters for 57,214 of 57,215 words (99.99%). Details in results/unicode-check.md.
 
 For the End-of-Class-1 child, a StoryWeaver Level 1 book picked at random is at 90% or more 10 times in 40. Every book on Sound Out's "easy now" and "with help" shelf is, by construction.
 

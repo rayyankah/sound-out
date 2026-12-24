@@ -243,11 +243,13 @@ export function lookView(ctx: Ctx, bookId?: string, pageNo = 1): HTMLElement {
       'aside',
       { class: 'stat-col card' },
       ...statTop,
+      blockers.length ? h('ul', { class: 'blockers only-narrow first-blocker' }, blockRow(blockers[0][0], blockers[0][1])) : null,
       h('div', { class: 'only-wide' }, ...blockPart(), shelfLine()),
       h('button', { class: 'btn ghost listen-btn', type: 'button', onclick: () => ((listen = { book: book.id, missed: new Set(), result: null, picks: new Set() }), ctx.redraw()) }, `Listen to ${name} read it`),
     );
   }
   const lower = listen ? null : h('section', { class: 'card only-narrow' }, ...blockPart(), shelfLine());
+  // Phones show the first blocker in the number card; the full list stays below the book.
 
   const l1 = ctx.measure?.languages?.[ctx.lang]?.levels?.['StoryWeaver 1'];
   const l3 = ctx.measure?.languages?.[ctx.lang]?.levels?.['StoryWeaver 3'];

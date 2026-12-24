@@ -282,6 +282,9 @@ code { background: var(--soft); padding: 1px 6px; border-radius: 6px; font-size:
   .stat-col { position: static; order: -1; max-height: none; padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
   .stat-col .stat-lead { width: 100%; }
   .stat-col.listen { display: block; }
+  .first-blocker { width: 100%; margin: 6px 0 0; }
+  .first-blocker li { border-top: 1px solid var(--line); }
+  .stat-col .listen-btn { margin-top: 8px; }
   .stat-col .stat-num { margin: 0; }
   .only-wide { display: none; }
   .only-narrow { display: block; }
