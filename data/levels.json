@@ -1,5 +1,5 @@
 {
- "fetched": "2026-12-24",
+ "fetched": "2026-12-25",
  "pratham": {
   "bn": {
    "0048_aamaar-baadi.md": {
@@ -1137,6 +1137,1144 @@
    "0430_shaahi-mirvanuk.md": {
     "level": "4",
     "slug": "1010-shaahi-mirvanuk"
+   }
+  },
+  "en": {
+   "0069_the-red-raincoat.md": {
+    "level": "1",
+    "slug": "369-the-red-raincoat"
+   },
+   "0001_smile-please.md": {
+    "level": "1",
+    "slug": "2-smile-please"
+   },
+   "0020_rani-s-first-day-at-school.md": {
+    "level": "1",
+    "slug": "98-rani-s-first-day-at-school"
+   },
+   "0002_fat-king-thin-dog.md": {
+    "level": "1",
+    "slug": "7-fat-king-thin-dog"
+   },
+   "0125_my-best-friend.md": {
+    "level": "1",
+    "slug": "1042-my-best-friend"
+   },
+   "0014_i-want-that-one.md": {
+    "level": "1",
+    "slug": "82-i-want-that-one"
+   },
+   "0062_bheema-the-sleepyhead.md": {
+    "level": "1",
+    "slug": "332-bheema-the-sleepyhead"
+   },
+   "0047_bunty-and-bubbly.md": {
+    "level": "1",
+    "slug": "202-bunty-and-bubbly"
+   },
+   "0067_lost-and-found.md": {
+    "level": "1",
+    "slug": "356-lost-and-found"
+   },
+   "0126_busy-ants.md": {
+    "level": "1",
+    "slug": "1052-busy-ants"
+   },
+   "0026_can-and-can-t.md": {
+    "level": "1",
+    "slug": "137-can-and-can-t"
+   },
+   "0115_i-can-help.md": {
+    "level": "1",
+    "slug": "968-i-can-help"
+   },
+   "0046_aaloo-maaloo-kaaloo.md": {
+    "level": "1",
+    "slug": "196-aaloo-maaloo-kaaloo"
+   },
+   "0106_what-if.md": {
+    "level": "1",
+    "slug": "880-what-if"
+   },
+   "0100_i-can-climb.md": {
+    "level": "1",
+    "slug": "822-i-can-climb"
+   },
+   "0064_my-friends.md": {
+    "level": "1",
+    "slug": "376-my-friends"
+   },
+   "0053_the-moon-and-the-cap.md": {
+    "level": "1",
+    "slug": "234-the-moon-and-the-cap"
+   },
+   "0103_i-can-make-things.md": {
+    "level": "1",
+    "slug": "859-i-can-make-things"
+   },
+   "0048_my-home.md": {
+    "level": "1",
+    "slug": "288-my-home"
+   },
+   "0052_little-painters.md": {
+    "level": "1",
+    "slug": "218-little-painters"
+   },
+   "0054_do-and-don-t.md": {
+    "level": "1",
+    "slug": "250-do-and-don-t"
+   },
+   "0030_timmy-and-pepe.md": {
+    "level": "1",
+    "slug": "149-timmy-and-pepe"
+   },
+   "0005_not-now-not-now.md": {
+    "level": "1",
+    "slug": "33-not-now-not-now"
+   },
+   "0041_look-at-me.md": {
+    "level": "1",
+    "slug": "184-look-at-me"
+   },
+   "0021_chhuk-chhuk-chhak.md": {
+    "level": "1",
+    "slug": "240-chhuk-chhuk-chhak"
+   },
+   "0009_susheela-s-kolams.md": {
+    "level": "1",
+    "slug": "54-susheela-s-kolams"
+   },
+   "0127_clean-cat.md": {
+    "level": "1",
+    "slug": "1057-clean-cat"
+   },
+   "0129_naughty-dog.md": {
+    "level": "1",
+    "slug": "1067-naughty-dog"
+   },
+   "0108_the-royal-toothache.md": {
+    "level": "1",
+    "slug": "927-the-royal-toothache"
+   },
+   "0071_colours-of-nature.md": {
+    "level": "1",
+    "slug": "409-colours-of-nature"
+   },
+   "0072_happy-and-sad-tell-me-now-series.md": {
+    "level": "1",
+    "slug": "453-happy-and-sad-tell-me-now-series"
+   },
+   "0063_playtime.md": {
+    "level": "1",
+    "slug": "375-playtime"
+   },
+   "0114_i-am-not-afraid.md": {
+    "level": "1",
+    "slug": "959-i-am-not-afraid"
+   },
+   "0033_suraj-and-sher-singh.md": {
+    "level": "1",
+    "slug": "160-suraj-and-sher-singh"
+   },
+   "0066_my-car.md": {
+    "level": "1",
+    "slug": "355-my-car"
+   },
+   "0128_noisy-crows.md": {
+    "level": "1",
+    "slug": "1062-noisy-crows"
+   },
+   "0059_this-and-that.md": {
+    "level": "1",
+    "slug": "276-this-and-that"
+   },
+   "0074_naughty-or-not-tell-me-now-series.md": {
+    "level": "1",
+    "slug": "470-naughty-or-not-tell-me-now-series"
+   },
+   "0018_goloo-the-circle.md": {
+    "level": "1",
+    "slug": "90-goloo-the-circle"
+   },
+   "0118_why-oh-why.md": {
+    "level": "1",
+    "slug": "991-why-oh-why"
+   },
+   "0073_colours-tell-me-now-series.md": {
+    "level": "1",
+    "slug": "462-colours-tell-me-now-series"
+   },
+   "0055_curly-and-straight.md": {
+    "level": "1",
+    "slug": "254-curly-and-straight"
+   },
+   "0031_cheep-cheep-drip-drip.md": {
+    "level": "1",
+    "slug": "153-cheep-cheep-drip-drip"
+   },
+   "0378_have-you-ever-travelled-by.md": {
+    "level": "1",
+    "slug": "4775-have-you-ever-travelled-by"
+   },
+   "0156_subami-s-family.md": {
+    "level": "1",
+    "slug": "1742-subami-s-family"
+   },
+   "0374_the-monkey-in-you.md": {
+    "level": "1",
+    "slug": "4742-the-monkey-in-you"
+   },
+   "0429_the-nose-less-king.md": {
+    "level": "1",
+    "slug": "5463-the-nose-less-king"
+   },
+   "0244_when-the-wind-blew-today.md": {
+    "level": "1",
+    "slug": "2747-when-the-wind-blew-today"
+   },
+   "0427_food-thieves.md": {
+    "level": "1",
+    "slug": "5454-food-thieves"
+   },
+   "0262_many-bananas.md": {
+    "level": "1",
+    "slug": "2987-many-bananas"
+   },
+   "0231_shruti-s-secret-to-winning.md": {
+    "level": "1",
+    "slug": "2616-shruti-s-secret-to-winning"
+   },
+   "0232_my-best-friend.md": {
+    "level": "1",
+    "slug": "2621-my-best-friend"
+   },
+   "0301_and-this-is-how-the-earth-got-colour.md": {
+    "level": "1",
+    "slug": "3584-and-this-is-how-the-earth-got-colour"
+   },
+   "0178_long-water.md": {
+    "level": "1",
+    "slug": "2011-long-water"
+   },
+   "0177_amazing-ants.md": {
+    "level": "1",
+    "slug": "2001-amazing-ants"
+   },
+   "0104_i-lost-my-bat-i-found-my-bat.md": {
+    "level": "1",
+    "slug": "1897-i-lost-my-bat-i-found-my-bat"
+   },
+   "0382_crocky-and-friends.md": {
+    "level": "1",
+    "slug": "4821-crocky-and-friends"
+   },
+   "0251_windy-s-adventure.md": {
+    "level": "1",
+    "slug": "2909-windy-s-adventure"
+   },
+   "0214_chameleon-life.md": {
+    "level": "1",
+    "slug": "2482-chameleon-life"
+   },
+   "0173_fun-with-balloon.md": {
+    "level": "1",
+    "slug": "1961-fun-with-balloon"
+   },
+   "0385_the-many-tails-of-jiril-the-squirrel.md": {
+    "level": "1",
+    "slug": "4838-the-many-tails-of-jiril-the-squirrel"
+   },
+   "0213_kalaywani-teacher-class.md": {
+    "level": "1",
+    "slug": "2479-kalaywani-teacher-class"
+   },
+   "0223_mischievous-monkey.md": {
+    "level": "1",
+    "slug": "2542-mischievous-monkey"
+   },
+   "0365_ananya-s-first-story.md": {
+    "level": "1",
+    "slug": "4640-ananya-s-first-story"
+   },
+   "0160_preetha-aunty-my-teacher.md": {
+    "level": "1",
+    "slug": "1812-preetha-aunty-my-teacher"
+   },
+   "0195_the-party.md": {
+    "level": "1",
+    "slug": "2245-the-party"
+   },
+   "0218_monkey-in-the-kitchen.md": {
+    "level": "1",
+    "slug": "2515-monkey-in-the-kitchen"
+   },
+   "0230_didi-s-knowledge.md": {
+    "level": "1",
+    "slug": "2610-didi-s-knowledge"
+   },
+   "0257_nina-plays-with-the-butterflies.md": {
+    "level": "1",
+    "slug": "2953-nina-plays-with-the-butterflies"
+   },
+   "0270_viva-the-curious-girl.md": {
+    "level": "1",
+    "slug": "3155-viva-the-curious-girl"
+   },
+   "0280_the-day-of-an-owl.md": {
+    "level": "1",
+    "slug": "3329-the-day-of-an-owl"
+   },
+   "0317_lalu-the-owl.md": {
+    "level": "1",
+    "slug": "3835-lalu-the-owl"
+   },
+   "0193_timmi-s-dream.md": {
+    "level": "1",
+    "slug": "2232-timmi-s-dream"
+   },
+   "0194_dadhi-s-crazy-specatal-day.md": {
+    "level": "1",
+    "slug": "2236-dadhi-s-crazy-specatal-day"
+   },
+   "0351_moti-and-mohan.md": {
+    "level": "1",
+    "slug": "4397-moti-and-mohan"
+   },
+   "0234_tita.md": {
+    "level": "1",
+    "slug": "2632-tita"
+   },
+   "0235_shambu-and-the-little-man.md": {
+    "level": "1",
+    "slug": "2637-shambu-and-the-little-man"
+   },
+   "0285_zara.md": {
+    "level": "1",
+    "slug": "3406-zara"
+   },
+   "0253_dia-s-favourite-festivals.md": {
+    "level": "1",
+    "slug": "2914-dia-s-favourite-festivals"
+   },
+   "0283_food-makes-everything-better.md": {
+    "level": "1",
+    "slug": "3372-food-makes-everything-better"
+   },
+   "0291_akash-s-sweet-lesson-to-brush.md": {
+    "level": "1",
+    "slug": "3462-akash-s-sweet-lesson-to-brush"
+   },
+   "0415_frog-in-the-movie.md": {
+    "level": "1",
+    "slug": "5239-frog-in-the-movie"
+   },
+   "0290_sheema-and-king-kenrykoof.md": {
+    "level": "1",
+    "slug": "3438-sheema-and-king-kenrykoof"
+   },
+   "0216_school-going-boy-story.md": {
+    "level": "1",
+    "slug": "2490-school-going-boy-story"
+   },
+   "0144_the-cat-and-the-monkey.md": {
+    "level": "1",
+    "slug": "1444-the-cat-and-the-monkey"
+   },
+   "0225_naughty-children.md": {
+    "level": "1",
+    "slug": "2546-naughty-children"
+   },
+   "0221_money-at-home.md": {
+    "level": "1",
+    "slug": "2530-monkey-at-home"
+   },
+   "0140_it-s-all-the-cat-s-fault.md": {
+    "level": "2",
+    "slug": "1281-it-s-all-the-cat-s-fault"
+   },
+   "0060_annual-haircut-day.md": {
+    "level": "2",
+    "slug": "283-annual-haircut-day"
+   },
+   "0050_too-many-bananas.md": {
+    "level": "2",
+    "slug": "208-too-many-bananas"
+   },
+   "0135_singing-in-the-rain.md": {
+    "level": "2",
+    "slug": "1208-singing-in-the-rain"
+   },
+   "0105_mouse-in-the-house.md": {
+    "level": "2",
+    "slug": "876-mouse-in-the-house"
+   },
+   "0024_no-smiles-today.md": {
+    "level": "2",
+    "slug": "122-no-smiles-today"
+   },
+   "0111_too-much-noise.md": {
+    "level": "2",
+    "slug": "946-too-much-noise"
+   },
+   "0056_goodnight-tinku.md": {
+    "level": "2",
+    "slug": "258-goodnight-tinku"
+   },
+   "0012_everything-looks-new.md": {
+    "level": "2",
+    "slug": "71-everything-looks-new"
+   },
+   "0124_grandma-s-glasses.md": {
+    "level": "2",
+    "slug": "1034-grandma-s-glasses"
+   },
+   "0075_gulli-s-box-of-things.md": {
+    "level": "2",
+    "slug": "486-gulli-s-box-of-things"
+   },
+   "0123_under-my-bed.md": {
+    "level": "2",
+    "slug": "1029-under-my-bed"
+   },
+   "0036_what-does-anu-see.md": {
+    "level": "2",
+    "slug": "169-what-does-anu-see"
+   },
+   "0132_we-are-all-animals.md": {
+    "level": "2",
+    "slug": "1112-we-are-all-animals"
+   },
+   "0151_ammu-s-puppy.md": {
+    "level": "2",
+    "slug": "1658-ammu-s-puppy"
+   },
+   "0087_rain-rain.md": {
+    "level": "2",
+    "slug": "696-rain-rain"
+   },
+   "0061_lassi-ice-cream-or-falooda.md": {
+    "level": "2",
+    "slug": "296-lassi-ice-cream-or-falooda"
+   },
+   "0433_the-tree.md": {
+    "level": "2",
+    "slug": "212-the-tree"
+   },
+   "0190_kaushik-the-kind-detective.md": {
+    "level": "2",
+    "slug": "2171-kaushik-the-kind-detective"
+   },
+   "0119_pehelwaan-ji-plays-cricket.md": {
+    "level": "2",
+    "slug": "997-pehelwaan-ji-plays-cricket"
+   },
+   "0010_pehelwaan-ji.md": {
+    "level": "2",
+    "slug": "61-pehelwaan-ji"
+   },
+   "0113_topsy-turvy.md": {
+    "level": "2",
+    "slug": "957-topsy-turvy"
+   },
+   "0049_kaka-and-munni-a-folktale-from-punjab.md": {
+    "level": "2",
+    "slug": "207-kaka-and-munni-a-folktale-from-punjab"
+   },
+   "0120_anaya-s-thumb.md": {
+    "level": "2",
+    "slug": "1002-anaya-s-thumb"
+   },
+   "0204_the-story-of-stories.md": {
+    "level": "2",
+    "slug": "2380-the-story-of-stories"
+   },
+   "0015_hot-tea-and-warm-rugs.md": {
+    "level": "2",
+    "slug": "86-hot-tea-and-warm-rugs"
+   },
+   "0007_listen-to-my-body.md": {
+    "level": "2",
+    "slug": "40-listen-to-my-body"
+   },
+   "0110_smart-sona-helps-her-mother.md": {
+    "level": "2",
+    "slug": "944-smart-sona-helps-her-mother"
+   },
+   "0057_ritu-s-letter-gets-longer.md": {
+    "level": "2",
+    "slug": "270-ritu-s-letter-gets-longer"
+   },
+   "0013_aunty-jui-s-baby.md": {
+    "level": "2",
+    "slug": "80-aunty-jui-s-baby"
+   },
+   "0432_daddy-s-mo.md": {
+    "level": "2",
+    "slug": "132-daddy-s-mo"
+   },
+   "0107_samira-s-awful-lunch.md": {
+    "level": "2",
+    "slug": "921-samira-s-awful-lunch"
+   },
+   "0017_peacocks-and-pakodas.md": {
+    "level": "2",
+    "slug": "89-peacocks-and-pakodas"
+   },
+   "0045_what-shall-i-wear-today.md": {
+    "level": "2",
+    "slug": "191-what-shall-i-wear-today"
+   },
+   "0016_kheer-on-a-full-moon-night.md": {
+    "level": "2",
+    "slug": "88-kheer-on-a-full-moon-night"
+   },
+   "0276_king-of-birds.md": {
+    "level": "2",
+    "slug": "3266-king-of-birds"
+   },
+   "0029_going-home.md": {
+    "level": "2",
+    "slug": "144-going-home"
+   },
+   "0003_vayu-the-wind.md": {
+    "level": "2",
+    "slug": "16-vayu-the-wind"
+   },
+   "0240_the-day-it-rained-fish.md": {
+    "level": "2",
+    "slug": "2711-the-day-it-rained-fish"
+   },
+   "0034_veeru-goes-to-the-circus.md": {
+    "level": "2",
+    "slug": "163-veeru-goes-to-the-circus"
+   },
+   "0078_cheenu-s-gift.md": {
+    "level": "2",
+    "slug": "633-cheenu-s-gift"
+   },
+   "0101_flying-high.md": {
+    "level": "2",
+    "slug": "839-flying-high"
+   },
+   "0051_the-timid-train.md": {
+    "level": "2",
+    "slug": "209-the-timid-train"
+   },
+   "0085_when-amma-went-to-school.md": {
+    "level": "2",
+    "slug": "684-when-amma-went-to-school"
+   },
+   "0023_little-by-little.md": {
+    "level": "2",
+    "slug": "111-little-by-little"
+   },
+   "0149_where-is-gogo.md": {
+    "level": "2",
+    "slug": "1591-where-is-gogo"
+   },
+   "0037_the-jungle-school.md": {
+    "level": "2",
+    "slug": "173-the-jungle-school"
+   },
+   "0097_sniffles-the-crocodile-and-punch-the-butterfly.md": {
+    "level": "2",
+    "slug": "790-sniffles-the-crocodile-and-punch-the-butterfly"
+   },
+   "0094_going-to-buy-a-book.md": {
+    "level": "2",
+    "slug": "758-going-to-buy-a-book"
+   },
+   "0099_here-comes-the-camel-and-other-poems.md": {
+    "level": "2",
+    "slug": "821-here-comes-the-camel-and-other-poems"
+   },
+   "0139_my-juggling-granny.md": {
+    "level": "2",
+    "slug": "1278-my-juggling-granny"
+   },
+   "0032_paper-play.md": {
+    "level": "2",
+    "slug": "156-paper-play"
+   },
+   "0096_samira-goes-shopping.md": {
+    "level": "2",
+    "slug": "776-samira-goes-shopping"
+   },
+   "0038_my-balwadi.md": {
+    "level": "2",
+    "slug": "269-my-balwadi"
+   },
+   "0102_rumniya.md": {
+    "level": "2",
+    "slug": "847-rumniya"
+   },
+   "0112_phani-s-funny-chappals.md": {
+    "level": "2",
+    "slug": "952-phani-s-funny-chappals"
+   },
+   "0028_going-to-a-wedding.md": {
+    "level": "2",
+    "slug": "141-going-to-a-wedding"
+   },
+   "0137_spot-and-spike.md": {
+    "level": "2",
+    "slug": "1233-spot-and-spike"
+   },
+   "0138_thangwang-and-bhalluka.md": {
+    "level": "2",
+    "slug": "1261-thangwang-and-bhalluka"
+   },
+   "0091_the-boat-ride.md": {
+    "level": "2",
+    "slug": "723-the-boat-ride"
+   },
+   "0044_ramya-s-stars.md": {
+    "level": "2",
+    "slug": "189-ramya-s-stars"
+   },
+   "0307_hyena-and-raven.md": {
+    "level": "2",
+    "slug": "3687-hyena-and-raven"
+   },
+   "0121_saboo-and-jojo.md": {
+    "level": "2",
+    "slug": "1017-saboo-and-jojo"
+   },
+   "0070_bani.md": {
+    "level": "2",
+    "slug": "396-bani"
+   },
+   "0088_the-flyaway-cradle.md": {
+    "level": "2",
+    "slug": "702-the-flyaway-cradle"
+   },
+   "0372_mango-tango.md": {
+    "level": "2",
+    "slug": "4728-mango-tango"
+   },
+   "0337_jack-and-anny-go-to-space.md": {
+    "level": "2",
+    "slug": "4069-jack-and-anny-go-to-space"
+   },
+   "0261_aditi-s-trip-to-moon.md": {
+    "level": "2",
+    "slug": "2985-aditi-s-trip-to-moon"
+   },
+   "0363_pet-respect.md": {
+    "level": "2",
+    "slug": "4635-pet-respect"
+   },
+   "0181_prakruti.md": {
+    "level": "2",
+    "slug": "2064-prakruti"
+   },
+   "0417_river-and-sun.md": {
+    "level": "2",
+    "slug": "5318-river-and-sun"
+   },
+   "0323_chhoti-and-bade.md": {
+    "level": "2",
+    "slug": "3903-chhoti-and-bade"
+   },
+   "0319_a-brighter-day.md": {
+    "level": "2",
+    "slug": "3863-a-brighter-day"
+   },
+   "0400_nanni-and-the-oil-spill.md": {
+    "level": "2",
+    "slug": "5095-nanni-and-the-oil-spill"
+   },
+   "0171_jaggee-s-mornings.md": {
+    "level": "2",
+    "slug": "1933-jaggee-s-mornings"
+   },
+   "0184_the-boy-who-hated-vegetables.md": {
+    "level": "2",
+    "slug": "2093-the-boy-who-hated-vegetables"
+   },
+   "0265_mittai-lals-sweet-dream.md": {
+    "level": "2",
+    "slug": "3015-mittai-lals-sweet-dream"
+   },
+   "0421_under-the-sea.md": {
+    "level": "2",
+    "slug": "5415-under-the-sea"
+   },
+   "0180_the-rainbow-story.md": {
+    "level": "2",
+    "slug": "2057-the-rainbow-story"
+   },
+   "0298_inhabitants-of-the-sea.md": {
+    "level": "2",
+    "slug": "3565-inhabitants-of-the-sea"
+   },
+   "0203_the-train-journey.md": {
+    "level": "2",
+    "slug": "2375-the-train-journey"
+   },
+   "0279_croaky-the-frog.md": {
+    "level": "2",
+    "slug": "3291-croaky-the-frog"
+   },
+   "0389_my-best-friend-and-i.md": {
+    "level": "2",
+    "slug": "4970-my-best-friend-and-i"
+   },
+   "0381_am-i-alone.md": {
+    "level": "2",
+    "slug": "4798-am-i-alone"
+   },
+   "0320_the-rabbit-s-kite-tales.md": {
+    "level": "2",
+    "slug": "3884-the-rabbit-s-kite-tales"
+   },
+   "0384_tilly-and-kyle-make-vegetable-curry.md": {
+    "level": "2",
+    "slug": "4837-tilly-and-kyle-make-vegetable-curry"
+   },
+   "0383_tintu-s-day-at-garden.md": {
+    "level": "2",
+    "slug": "4827-tintu-s-day-at-garden"
+   },
+   "0339_the-indigo-fairy-and-the-water-buffaloes.md": {
+    "level": "2",
+    "slug": "4105-the-indigo-fairy-and-the-water-buffaloes"
+   },
+   "0418_can-you-smile-when-you-snore.md": {
+    "level": "2",
+    "slug": "5360-can-you-smile-when-you-snore"
+   },
+   "0189_tina-and-the-crazy-animal.md": {
+    "level": "2",
+    "slug": "2166-tina-and-the-crazy-animal"
+   },
+   "0169_eat-and-share.md": {
+    "level": "2",
+    "slug": "1925-eat-and-share"
+   },
+   "0255_the-love-of-art.md": {
+    "level": "2",
+    "slug": "2942-the-love-of-art"
+   },
+   "0362_shriya-and-her-piyali.md": {
+    "level": "2",
+    "slug": "4634-shriya-and-her-piyali"
+   },
+   "0428_shyamlal-your-work.md": {
+    "level": "2",
+    "slug": "5460-shyamlal-your-work"
+   },
+   "0148_booboo-sings-for-vihaan.md": {
+    "level": "2",
+    "slug": "1583-booboo-sings-for-vihaan"
+   },
+   "0284_our-earth-is-precious.md": {
+    "level": "2",
+    "slug": "3376-our-earth-is-precious"
+   },
+   "0302_oliver-beats-his-problem.md": {
+    "level": "2",
+    "slug": "3597-oliver-beats-his-problem"
+   },
+   "0229_manya-s-perfect-dress.md": {
+    "level": "2",
+    "slug": "2608-manya-s-perfect-dress"
+   },
+   "0364_talking-tree-of-alpha-town.md": {
+    "level": "2",
+    "slug": "4639-talking-tree-of-alpha-town"
+   },
+   "0341_fonky-s-fishy-party.md": {
+    "level": "2",
+    "slug": "4111-fonky-s-fishy-party"
+   },
+   "0237_the-missing-cat.md": {
+    "level": "2",
+    "slug": "2651-the-missing-cat"
+   },
+   "0277_the-brave-boy.md": {
+    "level": "2",
+    "slug": "3268-the-brave-boy"
+   },
+   "0163_me-and-my-strong-kite.md": {
+    "level": "2",
+    "slug": "1876-me-and-my-strong-kite"
+   },
+   "0264_the-perfect-project.md": {
+    "level": "2",
+    "slug": "3004-the-perfect-project"
+   },
+   "0185_the-surprise.md": {
+    "level": "2",
+    "slug": "2113-the-surprise"
+   },
+   "0155_when-percy-said-sorry.md": {
+    "level": "2",
+    "slug": "1730-when-percy-said-sorry"
+   },
+   "0161_the-cave-party.md": {
+    "level": "2",
+    "slug": "1828-the-cave-party"
+   },
+   "0258_gargi-and-soapy.md": {
+    "level": "2",
+    "slug": "2962-gargi-and-soapy"
+   },
+   "0333_the-indigo-fairy-and-the-lizard.md": {
+    "level": "2",
+    "slug": "4008-the-indigo-fairy-and-the-lizard"
+   },
+   "0282_the-avengers-and-the-age-of-powerful-mach-green-goblin.md": {
+    "level": "2",
+    "slug": "3369-the-avengers-and-the-age-of-powerful-mach-green-goblin"
+   },
+   "0397_jadav-and-the-tree-place.md": {
+    "level": "3",
+    "slug": "5052-jadav-and-the-tree-place"
+   },
+   "0130_the-boy-and-the-drum.md": {
+    "level": "3",
+    "slug": "1091-the-boy-and-the-drum"
+   },
+   "0131_the-elephant-bird.md": {
+    "level": "3",
+    "slug": "1101-the-elephant-bird"
+   },
+   "0377_dum-dum-a-dum-biryani.md": {
+    "level": "3",
+    "slug": "4772-dum-dum-a-dum-biryani"
+   },
+   "0089_the-magic-powder-a-folktale-from-myanmar.md": {
+    "level": "3",
+    "slug": "705-the-magic-powder-a-folktale-from-myanmar"
+   },
+   "0116_wailers-three-a-folktale-from-china.md": {
+    "level": "3",
+    "slug": "981-wailers-three-a-folktale-from-china"
+   },
+   "0004_chuskit-goes-to-school.md": {
+    "level": "3",
+    "slug": "21-chuskit-goes-to-school"
+   },
+   "0299_how-does-the-toothpaste-get-into-the-tube.md": {
+    "level": "3",
+    "slug": "3566-how-does-the-toothpaste-get-into-the-tube"
+   },
+   "0348_how-do-aeroplanes-fly.md": {
+    "level": "3",
+    "slug": "4314-how-do-aeroplanes-fly"
+   },
+   "0083_three-for-free-a-folktale-from-taiwan.md": {
+    "level": "3",
+    "slug": "664-three-for-free-a-folktale-from-taiwan"
+   },
+   "0352_let-s-go-seed-collecting.md": {
+    "level": "3",
+    "slug": "4407-let-s-go-seed-collecting"
+   },
+   "0318_why-does-a-poori-puff-up.md": {
+    "level": "3",
+    "slug": "3841-why-does-a-poori-puff-up"
+   },
+   "0068_the-auto-that-flew.md": {
+    "level": "3",
+    "slug": "360-the-auto-that-flew"
+   },
+   "0324_why-can-t-we-glow-like-fireflies.md": {
+    "level": "3",
+    "slug": "3905-why-can-t-we-glow-like-fireflies"
+   },
+   "0080_the-day-the-vegetables-came-to-school.md": {
+    "level": "3",
+    "slug": "678-the-day-the-vegetables-came-to-school"
+   },
+   "0360_reeti-and-mithu.md": {
+    "level": "3",
+    "slug": "4628-reeti-and-mithu"
+   },
+   "0304_why-do-bees-buzz.md": {
+    "level": "3",
+    "slug": "3625-why-do-bees-buzz"
+   },
+   "0391_up-world-down-world.md": {
+    "level": "3",
+    "slug": "4991-up-world-down-world"
+   },
+   "0025_the-missing-bat.md": {
+    "level": "3",
+    "slug": "127-the-missing-bat"
+   },
+   "0410_inside-the-world-wide-web.md": {
+    "level": "3",
+    "slug": "5205-inside-the-world-wide-web"
+   },
+   "0122_first-house.md": {
+    "level": "3",
+    "slug": "1024-first-house"
+   },
+   "0117_tok-tok.md": {
+    "level": "3",
+    "slug": "986-tok-tok"
+   },
+   "0011_sister-sister-where-does-the-sun-go-at-night.md": {
+    "level": "3",
+    "slug": "67-sister-sister-where-does-the-sun-go-at-night"
+   },
+   "0388_where-did-your-dimples-go.md": {
+    "level": "3",
+    "slug": "4938-where-did-your-dimples-go"
+   },
+   "0076_paplu-the-giant.md": {
+    "level": "3",
+    "slug": "628-paplu-the-giant"
+   },
+   "0086_grandpa-fish-and-the-radio.md": {
+    "level": "3",
+    "slug": "691-grandpa-fish-and-the-radio"
+   },
+   "0082_the-woodcutter-of-gura-a-folktale-from-ethiopia.md": {
+    "level": "3",
+    "slug": "660-the-woodcutter-of-gura-a-folktale-from-ethiopia"
+   },
+   "0006_counting-on-moru.md": {
+    "level": "3",
+    "slug": "38-counting-on-moru"
+   },
+   "0081_the-generous-crow.md": {
+    "level": "3",
+    "slug": "652-the-generous-crow"
+   },
+   "0092_the-sparrow-and-the-fruit.md": {
+    "level": "3",
+    "slug": "749-the-sparrow-and-the-fruit"
+   },
+   "0095_shobhini-and-nani.md": {
+    "level": "3",
+    "slug": "768-shobhini-and-nani"
+   },
+   "0134_pishi-caught-in-a-storm.md": {
+    "level": "3",
+    "slug": "1205-pishi-caught-in-a-storm"
+   },
+   "0133_the-boy-and-the-drum-a-shorter-version.md": {
+    "level": "3",
+    "slug": "1121-the-boy-and-the-drum-a-shorter-version"
+   },
+   "0040_sister-sister-where-does-thunder-come-from.md": {
+    "level": "3",
+    "slug": "182-sister-sister-where-does-thunder-come-from"
+   },
+   "0136_tara-finds-her-stars.md": {
+    "level": "3",
+    "slug": "1219-tara-finds-her-stars"
+   },
+   "0426_zara-and-the-butterfly.md": {
+    "level": "3",
+    "slug": "5446-zara-and-the-butterfly"
+   },
+   "0367_rupa-s-vacation.md": {
+    "level": "3",
+    "slug": "4660-rupa-s-vacation"
+   },
+   "0309_a-kind-boy.md": {
+    "level": "3",
+    "slug": "3740-a-kind-boy"
+   },
+   "0314_loving-family.md": {
+    "level": "3",
+    "slug": "3794-loving-family"
+   },
+   "0386_danny-the-dragon.md": {
+    "level": "3",
+    "slug": "4893-danny-the-dragon"
+   },
+   "0249_maya-story-of-us.md": {
+    "level": "3",
+    "slug": "2874-maya-story-of-us"
+   },
+   "0260_guess-this-place-ghost-town.md": {
+    "level": "3",
+    "slug": "2976-guess-this-place-ghost-town"
+   },
+   "0157_my-musical-adventure.md": {
+    "level": "3",
+    "slug": "1791-my-musical-adventure"
+   },
+   "0147_mili-s-birthday-celebration.md": {
+    "level": "3",
+    "slug": "1531-mili-s-birthday-celebration"
+   },
+   "0158_asha-gives-up-a-bad-habit.md": {
+    "level": "3",
+    "slug": "1804-asha-gives-up-a-bad-habit"
+   },
+   "0358_nanni-s-birthday-gift.md": {
+    "level": "3",
+    "slug": "4588-nanni-s-birthday-gift"
+   },
+   "0154_the-princess-and-the-veggy-lion.md": {
+    "level": "3",
+    "slug": "1722-the-princess-and-the-veggy-lion"
+   },
+   "0359_nosy-natasha-takes-a-note.md": {
+    "level": "3",
+    "slug": "4608-nosy-natasha-takes-a-note"
+   },
+   "0325_trip-to-the-dragon-land.md": {
+    "level": "3",
+    "slug": "3908-trip-to-the-dragon-land"
+   },
+   "0153_the-woman-with-no-soul.md": {
+    "level": "3",
+    "slug": "1687-the-woman-with-no-soul"
+   },
+   "0331_everyone-needs-a-friend.md": {
+    "level": "3",
+    "slug": "3965-everyone-needs-a-friend"
+   },
+   "0411_nilofar.md": {
+    "level": "3",
+    "slug": "5206-nilofar"
+   },
+   "0370_terrific-trio.md": {
+    "level": "3",
+    "slug": "4698-terrific-trio"
+   },
+   "0182_animals-are-kind.md": {
+    "level": "3",
+    "slug": "2083-animals-are-kind"
+   },
+   "0334_kardi.md": {
+    "level": "3",
+    "slug": "4020-kardi"
+   },
+   "0201_the-brave-girl.md": {
+    "level": "3",
+    "slug": "2330-the-brave-girl"
+   },
+   "0187_happy-world.md": {
+    "level": "3",
+    "slug": "2138-happy-world"
+   },
+   "0141_who-made-this-world.md": {
+    "level": "3",
+    "slug": "1365-who-made-this-world"
+   },
+   "0356_life-full-of-dreams.md": {
+    "level": "3",
+    "slug": "4562-life-full-of-dreams"
+   },
+   "0344_gabbar-is-back.md": {
+    "level": "3",
+    "slug": "4168-gabbar-is-back"
+   },
+   "0311_the-huge-beauty.md": {
+    "level": "3",
+    "slug": "3748-the-huge-beauty"
+   },
+   "0191_richard-s-unlucky-day.md": {
+    "level": "3",
+    "slug": "2198-richard-s-unlucky-day"
+   },
+   "0340_the-indigo-fairy-and-the-frogs.md": {
+    "level": "3",
+    "slug": "4110-the-indigo-fairy-and-the-frogs"
+   },
+   "0269_hooray-it-s-sunday-time-for-leisure-shower-and-fun-time.md": {
+    "level": "3",
+    "slug": "3143-hooray-it-s-sunday-time-for-leisure-shower-and-fun-time"
+   },
+   "0164_the-horrible-crocobots.md": {
+    "level": "3",
+    "slug": "1887-the-horrible-crocobots"
+   },
+   "0303_my-brother.md": {
+    "level": "3",
+    "slug": "3603-my-brother"
+   },
+   "0152_mangoes-for-moidootty.md": {
+    "level": "3",
+    "slug": "1685-mangoes-for-moidootty"
+   },
+   "0422_happy-holi.md": {
+    "level": "3",
+    "slug": "5422-happy-holi"
+   },
+   "0321_drigo-lost-in-space.md": {
+    "level": "3",
+    "slug": "3889-drigo-lost-in-space"
+   },
+   "0423_the-mouse-dragon.md": {
+    "level": "3",
+    "slug": "5423-the-mouse-dragon"
+   },
+   "0176_nadir-s-pet.md": {
+    "level": "3",
+    "slug": "1983-nadir-s-pet"
+   },
+   "0406_a-helping-hand.md": {
+    "level": "4",
+    "slug": "5144-a-helping-hand"
+   },
+   "0313_long-live-friendship-a-humorous-play-for-children.md": {
+    "level": "4",
+    "slug": "3787-long-live-friendship-a-humorous-play-for-children"
+   },
+   "0093_marching-to-freedom.md": {
+    "level": "4",
+    "slug": "754-marching-to-freedom"
+   },
+   "0395_manikantan-has-enough.md": {
+    "level": "4",
+    "slug": "5041-manikantan-has-enough"
+   },
+   "0019_the-cat-in-the-ghat.md": {
+    "level": "4",
+    "slug": "94-the-cat-in-the-ghat"
+   },
+   "0027_jungle-brew.md": {
+    "level": "4",
+    "slug": "140-jungle-brew"
+   },
+   "0090_raza-meets-the-king.md": {
+    "level": "4",
+    "slug": "709-raza-meets-the-king"
+   },
+   "0380_bonda-and-devi.md": {
+    "level": "4",
+    "slug": "4782-bonda-and-devi"
+   },
+   "0079_kallu-s-world-1-in-big-trouble-again.md": {
+    "level": "4",
+    "slug": "638-kallu-s-world-1-in-big-trouble-again"
+   },
+   "0058_sailing-home.md": {
+    "level": "4",
+    "slug": "272-sailing-home"
+   },
+   "0039_a-walk-among-trees.md": {
+    "level": "4",
+    "slug": "180-a-walk-among-trees"
+   },
+   "0413_chimni.md": {
+    "level": "4",
+    "slug": "5227-chimni"
+   },
+   "0394_the-big-game.md": {
+    "level": "4",
+    "slug": "5036-the-big-game"
+   },
+   "0143_the-lantern-queen.md": {
+    "level": "4",
+    "slug": "1412-the-lantern-queen"
+   },
+   "0409_the-wait.md": {
+    "level": "4",
+    "slug": "5194-the-wait"
+   },
+   "0207_no-tricking-kutti.md": {
+    "level": "4",
+    "slug": "2433-no-tricking-kutti"
    }
   }
  },

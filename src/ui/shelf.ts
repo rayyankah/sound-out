@@ -1,7 +1,8 @@
 // Stop 3: the books this child can read today, from the whole library.
 import { h, pct, svg } from './dom.ts';
 import type { Ctx } from '../ctx.ts';
-import { shelf, type BookStat, type Band } from '../engine/library.ts';
+import { planFor, shelf, type BookStat, type Band } from '../engine/library.ts';
+import { unitLabel } from '../engine/segment.ts';
 import type { ChildRecord } from '../state.ts';
 import { bandPill, levelText, coverEl } from './look.ts';
 import { shareCard } from './share.ts';
@@ -62,12 +63,12 @@ export function shelfView(ctx: Ctx): HTMLElement {
     'div',
     { class: 'group-box' },
     kids.length < 2
-      ? h('p', { class: 'muted small' }, 'Teaching a group? Add each child on step 1, then choose books that suit all of them here.')
+      ? h('p', { class: 'muted small' }, 'Teaching a group? Add each child on step 1, and you can choose books here that suit all of them.')
       : h(
           'details',
           { open: groupOpen || inGroup, ontoggle: (e: Event) => (groupOpen = (e.target as HTMLDetailsElement).open) },
           h('summary', null, inGroup ? `Shelf for a group of ${members.length}` : 'Choose books for a group of children'),
-          h('p', { class: 'muted small' }, 'Each book is shown as it is for the child it is hardest for, so every book on the group shelf suits all of them.'),
+          h('p', { class: 'muted small' }, 'Each book is judged by the child who would find it hardest.'),
           h(
             'div',
             { class: 'checks' },
@@ -85,7 +86,7 @@ export function shelfView(ctx: Ctx): HTMLElement {
                     ctx.redraw();
                   },
                 }),
-                ` ${k.name}${k.sample ? ' (made up)' : ''} · ${k.known.length} signs`,
+                ` ${k.name}${k.sample ? ' (made up)' : ''}`,
               ),
             ),
           ),
@@ -99,6 +100,14 @@ export function shelfView(ctx: Ctx): HTMLElement {
   const tab = (k: Band | 'all', label: string) =>
     h('button', { class: 'tab' + (filter === k ? ' on' : ''), type: 'button', 'aria-pressed': String(filter === k), onclick: () => ((filter = k), ctx.redraw()) }, label);
 
+  // For a book that is too hard, say what it would take instead of only "no".
+  const away = (x: Row) => {
+    if (x.band !== 'notyet' || inGroup) return bandPill(x.band, true);
+    const plan = planFor(ctx.lib, x.book, ctx.sets());
+    const s = ctx.lib.script;
+    return h('span', { class: 'pill b-notyet', title: `Teach ${plan.map((u) => unitLabel(u, s)).join(', ')}` }, `${plan.length} ${plan.length === 1 ? s.term[0] : s.term[1]} away`);
+  };
+
   const row = (x: Row) =>
     h(
       'li',
@@ -107,7 +116,7 @@ export function shelfView(ctx: Ctx): HTMLElement {
       h('a', { class: 'shelf-title', href: `#/look/${x.book.id}/1` }, h('span', { lang: ctx.lang }, x.book.title), x.book.englishTitle ? h('span', { class: 'shelf-en' }, x.book.englishTitle) : null),
       h('span', { class: 'shelf-level muted small' }, levelText(x.book)),
       h('span', { class: 'shelf-bar' }, bar(x.share), h('span', { class: 'shelf-pct' }, pct(x.share))),
-      bandPill(x.band, true),
+      away(x),
       h('span', { class: 'shelf-words muted small' }, inGroup && x.lowest ? `hardest for ${x.lowest}` : `${x.total} words`),
     );
 
@@ -118,20 +127,20 @@ export function shelfView(ctx: Ctx): HTMLElement {
       'section',
       { class: 'card' },
       h('h2', null, inGroup ? `Shelf for ${name}` : `${name}'s shelf`),
-      h('p', { class: 'muted' }, `Every one of the ${ctx.lib.books.length} open ${ctx.lib.script.language} books on this site, sorted by the share of words ${inGroup ? 'all of them' : name} can sound out today.`),
+      h('p', { class: 'muted' }, `${ctx.lib.books.length} ${ctx.lib.script.language} books, sorted by how much ${inGroup ? 'every child here' : name} can sound out today.`),
       groupBox,
       h(
         'div',
         { class: 'shelf-sum' },
-        h('div', null, h('strong', { class: 'sum-num' }, String(count('easy'))), h('span', null, 'easy now (95% or more)')),
-        h('div', null, h('strong', { class: 'sum-num' }, String(count('help'))), h('span', null, 'with help (90 to 94%)')),
-        h('div', null, h('strong', { class: 'sum-num' }, String(count('notyet'))), h('span', null, 'not yet (under 90%)')),
+        h('div', null, h('strong', { class: 'sum-num' }, String(count('easy'))), h('span', null, 'easy now, 95% or more')),
+        h('div', null, h('strong', { class: 'sum-num' }, String(count('help'))), h('span', null, 'fine with help, 90 to 94%')),
+        h('div', null, h('strong', { class: 'sum-num' }, String(count('notyet'))), h('span', null, 'not yet, under 90%')),
       ),
       l1.length && !inGroup
         ? h(
             'p',
             { class: 'note' },
-            `The publisher's level and ${name}'s band often disagree: ${l1NotYet} of the ${l1.length} books labelled Level 1 are not yet right for ${name}, while ${higherEasy} books labelled Level 2 or higher are.`,
+            `${l1NotYet} of the ${l1.length} books labelled Level 1 are too hard for ${name} today.${higherEasy ? ` ${higherEasy} from higher levels are not.` : ''}`,
           )
         : null,
       h(
@@ -141,7 +150,7 @@ export function shelfView(ctx: Ctx): HTMLElement {
         h('button', { class: 'btn ghost no-print', type: 'button', onclick: () => window.print() }, inGroup ? 'Print this list' : `Print ${name}'s list`),
       ),
     ),
-    h('ul', { class: 'shelf-list card' }, ...(rows.length ? rows.map(row) : [h('li', { class: 'muted pad' }, 'No books in this group yet.')])),
+    h('ul', { class: 'shelf-list card' }, ...(rows.length ? rows.map(row) : [h('li', { class: 'muted pad' }, 'No books here yet.')])),
     inGroup ? null : historyCard(ctx),
     inGroup ? null : shareCard(ctx),
   );
@@ -163,8 +172,8 @@ function historyCard(ctx: Ctx): HTMLElement | null {
   return h(
     'section',
     { class: 'card history' },
-    h('h3', null, `${ctx.child.name}'s progress on this device`),
-    h('p', { class: 'muted small' }, 'Books at 90% or more after each change.'),
+    h('h3', null, `${ctx.child.name}'s progress`),
+    h('p', { class: 'muted small' }, 'How many books suit this child after each change.'),
     pts.length > 2
       ? svg(
           'svg',
@@ -181,7 +190,7 @@ function historyCard(ctx: Ctx): HTMLElement | null {
       ...hist
         .slice(-8)
         .reverse()
-        .map((x) => h('li', null, h('span', { class: 'muted' }, new Date(x.t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })), ' ', x.what, h('span', { class: 'muted' }, ` → ${x.at90} books at 90%+`))),
+        .map((x) => h('li', null, h('span', { class: 'muted' }, new Date(x.t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })), ' ', x.what, h('span', { class: 'muted' }, `: ${x.at90} books`))),
     ),
   );
 }

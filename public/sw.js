@@ -1,8 +1,8 @@
 // Sound Out works offline after the first visit.
 // Pages and book data: the network first, so judges and teachers always get the newest version; the saved copy when offline.
 // Built files, fonts and covers: the saved copy first, because their names change when their content does.
-const CACHE = 'soundout-v3';
-const CORE = ['./', './index.html', './data/bn.json', './data/hi.json', './data/mr.json', './data/measure.json', './favicon.svg'];
+const CACHE = 'soundout-v4';
+const CORE = ['./', './index.html', './data/en.json', './data/en-words.json', './data/es.json', './data/hi.json', './data/bn.json', './data/mr.json', './data/measure.json', './favicon.svg'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));

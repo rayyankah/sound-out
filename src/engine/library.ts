@@ -1,6 +1,7 @@
 // The book library and every question the app asks of it.
 // Everything here is plain counting. No model decides anything.
-import { SCRIPTS, type Lang, type ScriptInfo } from './scripts.ts';
+import { SCRIPTS, type IndicLang, type Lang, type ScriptInfo } from './scripts.ts';
+import { ENGLISH_STAGES, SPANISH_STAGES } from './latin.ts';
 import { type Akshara, normalize, segmentWord, tokenize, unitKind } from './segment.ts';
 
 export interface RawBook {
@@ -39,7 +40,9 @@ export interface Book extends RawBook {
 }
 
 export interface WordType {
-  text: string;
+  text: string; // as it is shown on its own
+  key: string; // the same word in small letters, for English and Spanish
+  name: boolean; // only ever seen with a capital: usually a name
   units: string[];
   aksharas: Akshara[];
   count: number;
@@ -72,6 +75,9 @@ export interface Child {
   sight: Set<string>;
 }
 
+/** "Some" and "some" are one word. Other scripts have no capitals, so nothing changes there. */
+export const wordKey = (w: string) => w.toLowerCase().replace(/’/g, "'");
+
 function addText(lib: Library, text: string): { segs: PageSeg[]; tokens: number[] } {
   const segs: PageSeg[] = [];
   const tokens: number[] = [];
@@ -80,14 +86,20 @@ function addText(lib: Library, text: string): { segs: PageSeg[]; tokens: number[
       segs.push({ text: seg.text, type: -1 });
       continue;
     }
-    let idx = lib.typeIndex.get(seg.text);
+    const key = wordKey(seg.text);
+    const capital = lib.script.latin && seg.text !== key;
+    let idx = lib.typeIndex.get(key);
     if (idx === undefined) {
       const aksharas = segmentWord(seg.text, lib.script);
       const units = [...new Set(aksharas.flatMap((a) => a.units))];
       idx = lib.types.length;
-      lib.types.push({ text: seg.text, units, aksharas, count: 0, books: 0 });
-      lib.typeIndex.set(seg.text, idx);
+      lib.types.push({ text: seg.text, key, name: capital, units, aksharas, count: 0, books: 0 });
+      lib.typeIndex.set(key, idx);
+    } else if (!capital && lib.types[idx].name) {
+      lib.types[idx].name = false;
+      lib.types[idx].text = seg.text;
     }
+    if (lib.lang === 'en' && /^i(['’]|$)/.test(lib.types[idx].text)) lib.types[idx].text = 'I' + lib.types[idx].text.slice(1); // I, I'm
     segs.push({ text: seg.text, type: idx });
     tokens.push(idx);
   }
@@ -156,13 +168,13 @@ export function pastedBook(lib: Library, title: string, text: string): Book {
 }
 
 export function canSoundOut(t: WordType, c: Child): boolean {
-  if (c.sight.has(t.text)) return true;
+  if (c.sight.has(t.key)) return true;
   for (const u of t.units) if (!c.known.has(u)) return false;
   return true;
 }
 
 export function missingOf(t: WordType, c: Child): string[] {
-  if (c.sight.has(t.text)) return [];
+  if (c.sight.has(t.key)) return [];
   return t.units.filter((u) => !c.known.has(u));
 }
 
@@ -195,6 +207,34 @@ export function shelf(lib: Library, c: Child): BookStat[] {
   return lib.books
     .map((b) => bookStat(lib, b, c))
     .sort((a, b) => b.share - a.share || b.total - a.total || (a.book.id < b.book.id ? -1 : 1));
+}
+
+/**
+ * The shortest plan we can find for one book: which units to teach, in order, until the child can
+ * sound out 90% of it. Each step takes the unit that brings the most words closest to readable.
+ * Empty when the book already fits.
+ */
+export function planFor(lib: Library, book: Book, c: Child, goal = 0.9): string[] {
+  const words = new Map<number, number>();
+  for (const t of book.tokens) words.set(t, (words.get(t) || 0) + 1);
+  let ok = 0;
+  const open: { n: number; need: Set<string> }[] = [];
+  for (const [t, n] of words) {
+    const need = missingOf(lib.types[t], c);
+    if (need.length) open.push({ n, need: new Set(need) });
+    else ok += n;
+  }
+  const plan: string[] = [];
+  while (ok < goal * book.tokens.length) {
+    const score = new Map<string, number>();
+    for (const w of open) if (w.need.size) for (const u of w.need) score.set(u, (score.get(u) || 0) + w.n / 4 ** (w.need.size - 1));
+    let best = '';
+    for (const [u, v] of score) if (!best || v > score.get(best)! || (v === score.get(best)! && u < best)) best = u;
+    if (!best) break;
+    plan.push(best);
+    for (const w of open) if (w.need.delete(best) && !w.need.size) ok += w.n;
+  }
+  return plan;
 }
 
 export interface Suggestion {
@@ -235,7 +275,8 @@ export function suggestNext(lib: Library, c: Child, books: Book[], limit = 6): S
       const after = (s.ok + n) / s.total;
       if (bandOf(after) !== s.band) upIds.push(id);
     }
-    const examples = [...g.types]
+    const common = [...g.types].filter((i) => !lib.types[i].name);
+    const examples = (common.length ? common : [...g.types])
       .sort((a, b) => lib.types[b].count - lib.types[a].count || lib.types[a].text.length - lib.types[b].text.length)
       .slice(0, 6)
       .map((i) => lib.types[i].text);
@@ -245,7 +286,7 @@ export function suggestNext(lib: Library, c: Child, books: Book[], limit = 6): S
   return out.slice(0, limit);
 }
 
-const RANK: Record<string, number> = { vowel: 0, letter: 0, mark: 1, sign: 1, halant: 1, phala: 2, joined: 3 };
+const RANK: Record<string, number> = { vowel: 0, letter: 0, mark: 1, sign: 1, halant: 1, pair: 1, team: 1, phala: 2, joined: 3, blend: 3, other: 3 };
 const rankOf = (u: string) => RANK[unitKind(u)];
 
 export interface RunningRecord {
@@ -271,7 +312,7 @@ export function runningRecord(lib: Library, book: Book, c: Child, tokens: number
   for (const pos of tokens) {
     const t = lib.types[book.tokens[pos]];
     if (canSoundOut(t, c)) predictedOk++;
-    const sight = c.sight.has(t.text);
+    const sight = c.sight.has(t.key);
     if (missed.has(pos)) {
       missedWords.push(t.text);
       // Blame the hardest kind of sign in the word: a joined letter before a vowel sign before a letter.
@@ -301,7 +342,7 @@ export function runningRecord(lib: Library, book: Book, c: Child, tokens: number
 export function practiceWords(lib: Library, c: Child, unit: string, n = 10): string[] {
   const known = new Set(c.known);
   known.add(unit);
-  const cand = lib.types.filter((t) => t.units.includes(unit) && t.units.every((u) => known.has(u)) && t.text.length > 1);
+  const cand = lib.types.filter((t) => t.units.includes(unit) && t.units.every((u) => known.has(u)) && t.text.length > 1 && !t.name);
   cand.sort((a, b) => b.books - a.books || b.count - a.count || a.text.length - b.text.length || (a.text < b.text ? -1 : 1));
   return cand.slice(0, n).map((t) => t.text);
 }
@@ -324,7 +365,7 @@ export function practiceSentences(lib: Library, c: Child, unit: string, n = 3): 
         const words = cur.filter((s) => s.type >= 0);
         if (words.length >= 3 && words.length <= 12) {
           const okAll = words.every((s) => canSoundOut(lib.types[s.type], after));
-          const has = words.some((s) => lib.types[s.type].units.includes(unit) && !c.sight.has(lib.types[s.type].text));
+          const has = words.some((s) => lib.types[s.type].units.includes(unit) && !c.sight.has(lib.types[s.type].key));
           const text = cur.map((s) => s.text).join('').replace(/\s+/g, ' ').trim();
           const quotes = (text.match(/["“”]/g) || []).length;
           if (okAll && has && quotes % 2 === 0 && !seen.has(text)) {
@@ -356,7 +397,7 @@ export function practiceSentences(lib: Library, c: Child, unit: string, n = 3): 
 }
 
 // The letters, vowel signs and marks on a school alphabet chart, in chart order.
-const CHART: Record<Lang, { V: string; C: string[]; K: string; M: string }> = {
+const CHART: Record<IndicLang, { V: string; C: string[]; K: string; M: string }> = {
   bn: {
     V: 'অআইঈউঊঋএঐওঔ',
     C: [...'কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহ', 'ড়', 'ঢ়', 'য়', 'ৎ'],
@@ -379,6 +420,8 @@ const CHART: Record<Lang, { V: string; C: string[]; K: string; M: string }> = {
 
 /** Letters and signs a child is taught before joined letters, in chart order. */
 export function baseUnits(s: ScriptInfo): string[] {
+  if (s.lang === 'en') return [...ENGLISH_STAGES.class1.units, ...ENGLISH_STAGES.class2.units];
+  if (s.lang === 'es') return [...SPANISH_STAGES.class1, ...SPANISH_STAGES.class2];
   const t = CHART[s.lang];
   return [
     ...[...t.V].map((x) => 'V:' + x),
@@ -389,6 +432,18 @@ export function baseUnits(s: ScriptInfo): string[] {
   ];
 }
 
+const TEACH_RANK: Record<string, number> = { vowel: 0, letter: 1, sign: 2, mark: 3, halant: 4, pair: 5, team: 6, phala: 7, blend: 8, joined: 9, other: 10 };
+/**
+ * The usual teaching order. English and Spanish follow the stages of a school phonics programme.
+ * The other three follow the alphabet chart: letters, then vowel signs, then joined letters.
+ */
+export function chartOrder(units: string[], lang: Lang): string[] {
+  const taught: string[] = lang === 'en' ? Object.values(ENGLISH_STAGES).flatMap((s) => s.units) : lang === 'es' ? Object.values(SPANISH_STAGES).flat() : [];
+  const at = new Map<string, number>();
+  for (const u of taught) if (!at.has(u)) at.set(u, at.size);
+  return [...units].sort((a, b) => (at.get(a) ?? 1e6) - (at.get(b) ?? 1e6) || TEACH_RANK[unitKind(a)] - TEACH_RANK[unitKind(b)] || (a < b ? -1 : a > b ? 1 : 0));
+}
+
 /** Chart position of a unit, for sorting chips; unknown ones go last. */
 export function chartRank(s: ScriptInfo, u: string): number {
   const i = baseUnits(s).indexOf(u);
@@ -397,14 +452,43 @@ export function chartRank(s: ScriptInfo, u: string): number {
 
 export type PresetKey = 'start' | 'class1' | 'class2';
 
-export const PRESETS: { key: PresetKey; label: string; note: string }[] = [
+export interface Preset {
+  key: PresetKey;
+  label: string;
+  note: string;
+}
+const INDIC_PRESETS: Preset[] = [
   { key: 'start', label: 'Just started', note: 'all vowels, the 12 most used letters and 3 vowel signs' },
   { key: 'class1', label: 'End of Class 1', note: 'every letter, vowel sign and mark, no joined letters' },
   { key: 'class2', label: 'Middle of Class 2', note: 'Class 1, plus the ra and ya signs and the 20 most used joined letters' },
 ];
+export const PRESETS: Record<Lang, Preset[]> = {
+  en: [
+    { key: 'start', label: 'Just started', note: '19 letters, ck, and words like the and go' },
+    { key: 'class1', label: 'End of the first year', note: 'every letter, pairs like sh and ee, and words like was and said' },
+    { key: 'class2', label: 'End of the second year', note: 'also silent e, ay, ea, and letters with a second sound' },
+  ],
+  es: [
+    { key: 'start', label: 'Just started', note: 'the vowels and m, p, s, l, t, n, d' },
+    { key: 'class1', label: 'Every letter', note: 'all letters and pairs like ch and ll, no blends' },
+    { key: 'class2', label: 'Letters and blends', note: 'also pr, bl, tr and the other blends' },
+  ],
+  hi: INDIC_PRESETS,
+  bn: INDIC_PRESETS,
+  mr: INDIC_PRESETS,
+};
+
+/** Words a child at this stage knows whole. Only the English stages list any. */
+export function presetSight(lang: Lang, key: PresetKey): string[] {
+  if (lang !== 'en') return [];
+  const s = ENGLISH_STAGES;
+  return [s.start, s.class1, ...(key === 'class2' ? [s.class2] : [])].slice(key === 'start' ? 0 : 1, key === 'start' ? 1 : 3).flatMap((x) => x.sight.split(' '));
+}
 
 export function presetUnits(lib: Library, key: PresetKey): Set<string> {
   const s = lib.script;
+  if (s.lang === 'en') return new Set<string>(key === 'start' ? ENGLISH_STAGES.start.units : key === 'class1' ? ENGLISH_STAGES.class1.units : [...ENGLISH_STAGES.class1.units, ...ENGLISH_STAGES.class2.units]);
+  if (s.lang === 'es') return new Set<string>(key === 'start' ? SPANISH_STAGES.start : key === 'class1' ? SPANISH_STAGES.class1 : [...SPANISH_STAGES.class1, ...SPANISH_STAGES.class2]);
   const base = baseUnits(s);
   // "Every letter" also covers the rare letters and signs that appear in these books.
   const allBase = [...base, ...lib.units.filter((u) => !['joined', 'phala'].includes(unitKind(u)))];
@@ -440,7 +524,7 @@ export function presetUnits(lib: Library, key: PresetKey): Set<string> {
 
 /** The order of the two-minute check: the signs she will meet most, group by group. */
 export function checkOrder(lib: Library): string[] {
-  const groups: Record<string, string[]> = { vowel: [], letter: [], sign: [], mark: [], phala: [], joined: [], halant: [] };
+  const groups: Record<string, string[]> = { vowel: [], letter: [], sign: [], mark: [], phala: [], joined: [], halant: [], pair: [], team: [], blend: [], other: [] };
   for (const u of lib.units) groups[unitKind(u)].push(u);
-  return [...groups.letter, ...groups.vowel, ...groups.sign, ...groups.mark, ...groups.phala, ...groups.joined];
+  return [...groups.letter, ...groups.vowel, ...groups.sign, ...groups.mark, ...groups.phala, ...groups.pair, ...groups.team, ...groups.blend, ...groups.other, ...groups.joined];
 }

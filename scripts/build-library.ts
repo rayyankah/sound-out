@@ -1,4 +1,4 @@
-// Build the book library the app reads: public/data/bn.json and public/data/hi.json.
+// Build the book library the app reads: one file for each language in public/data.
 // Only books under a plain CC BY licence (or public domain) are included.
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -54,19 +54,20 @@ function licenceOf(raw: string | undefined): string | null {
 
 const RAW = 'https://raw.githubusercontent.com/global-asp';
 
-/** English pages of the same Pratham story, if the English edition has the same number of pages. */
-function englishOf(num: string, pageCount: number): string[] | null {
-  const dir = join(CACHE, 'pb-source', 'en');
+/** The English edition of the same story, if it has the same number of pages. */
+function englishOf(kind: 'pb' | 'asp', num: string, pageCount: number): { pages: string[]; title: string } | null {
+  const dir = join(CACHE, kind === 'pb' ? 'pb-source' : 'asp-source', 'en');
   const f = readdirSync(dir).find((x) => x.startsWith(num + '_'));
   if (!f) return null;
   const en = parse(readFileSync(join(dir, f), 'utf8'));
-  return en.pages.length === pageCount ? en.pages : null;
+  return en.pages.length === pageCount ? { pages: en.pages, title: en.title } : null;
 }
 
 // The image bank's file numbers are not always in page order, so page pictures are only used
 // where the order was checked by eye against the English text. Picture number for each page:
 const CHECKED_PICTURES: Record<string, number[]> = {
   'pb-0064': [3, 6, 7, 8, 9, 10, 11, 12, 2, 5, 4],
+  'asp-0156': [2, 3, 4, 5, 6],
 };
 
 function picturesOf(kind: 'pb' | 'asp', num: string, pageCount: number, images: any): (string | null)[] | null {
@@ -85,10 +86,12 @@ export function buildLibrary() {
   const levels = JSON.parse(readFileSync(join(ROOT, 'data', 'levels.json'), 'utf8'));
   const images = existsSync(join(ROOT, 'data', 'images.json')) ? JSON.parse(readFileSync(join(ROOT, 'data', 'images.json'), 'utf8')) : { pb: {}, asp: {} };
   const summary: Record<string, { books: number; skipped: number }> = {};
-  for (const lang of ['bn', 'hi', 'mr'] as const) {
+  for (const lang of ['en', 'es', 'hi', 'bn', 'mr'] as const) {
     const books: BookOut[] = [];
     let skipped = 0;
     for (const src of SOURCES) {
+      // The English originals come from asp-source; the translations from global-asp.
+      if ((src.key === 'asp-en') !== (lang === 'en') && src.key !== 'pratham') continue;
       const dir = join(CACHE, src.dir, lang);
       if (!existsSync(dir)) continue;
       for (const f of readdirSync(dir).filter((x) => x.endsWith('.md')).sort()) {
@@ -118,7 +121,12 @@ export function buildLibrary() {
           .map((k) => `${k[0].toUpperCase() + k.slice(1)}: ${meta[k]}`)
           .join(' · ');
         const kind = src.key === 'pratham' ? 'pb' : 'asp';
-        const enPages = kind === 'pb' ? englishOf(num, pages.length) : null;
+        // There are far more English books than any shelf needs: keep the ones whose publisher gave them a level.
+        if (lang === 'en' && !level) {
+          skipped++;
+          continue;
+        }
+        const en = lang === 'en' || (kind === 'asp' && lang !== 'es') ? null : englishOf(kind, num, pages.length);
         books.push({
           id: `${kind}-${num}`,
           title: title.normalize('NFC'),
@@ -129,8 +137,8 @@ export function buildLibrary() {
           licence,
           url,
           pages: pages.map((p) => p.normalize('NFC')),
-          english: enPages,
-          englishTitle: enPages ? parse(readFileSync(join(CACHE, 'pb-source', 'en', readdirSync(join(CACHE, 'pb-source', 'en')).find((x) => x.startsWith(num + '_'))!), 'utf8')).title : null,
+          english: en?.pages ?? null,
+          englishTitle: en?.title ?? null,
           cover: existsSync(join(ROOT, 'public', 'covers', `${kind}-${num}.jpg`)) ? `./covers/${kind}-${num}.jpg` : null,
           pics: picturesOf(kind, num, pages.length, images),
         });

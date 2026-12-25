@@ -22,6 +22,13 @@ export const SOURCES = [
     commit: '37aa41c3bf929b09adaebbefb763d8c6770ff2bf',
     dir: 'global-asp',
   },
+  {
+    key: 'asp-en',
+    name: 'African Storybook originals in English, via global-asp/asp-source',
+    repo: 'https://github.com/global-asp/asp-source',
+    commit: 'b5c3d5b2266ad936e5f20fa878e839b32b02b4ba',
+    dir: 'asp-source',
+  },
 ] as const;
 
 /** Clone each source at its pinned commit into .cache, if it is not there yet. */

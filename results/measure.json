@@ -1,128 +1,438 @@
 {
- "made": "2026-12-24",
+ "made": "2026-12-25",
+ "stage": {
+  "en": "at the end of the first school year",
+  "es": "who knows every letter but no blends",
+  "hi": "who knows every letter and vowel sign but no joined letters",
+  "bn": "who knows every letter and vowel sign but no joined letters",
+  "mr": "who knows every letter and vowel sign but no joined letters"
+ },
  "languages": {
-  "bn": {
-   "books": 76,
-   "words": 24003,
-   "joinedWordShare": 12.9,
-   "distinctJoined": 108,
+  "en": {
+   "books": 312,
+   "words": 130976,
+   "joinedWordShare": 59.6,
+   "distinctJoined": 172,
    "levels": {
     "StoryWeaver 1": {
-     "books": 13,
-     "medianWords": 107,
-     "joinedMedian": 13,
-     "pagesMedian": 81.8,
-     "class1Median": 87,
-     "at90": 6,
-     "at95": 4
+     "books": 87,
+     "medianWords": 114,
+     "joinedMedian": 61.3,
+     "pagesMedian": 100,
+     "class1Median": 69.5,
+     "at90": 1,
+     "at95": 0
     },
     "StoryWeaver 2": {
-     "books": 18,
-     "medianWords": 283,
-     "joinedMedian": 8.4,
-     "pagesMedian": 92.5,
-     "class1Median": 91.6,
-     "at90": 11,
-     "at95": 2
+     "books": 110,
+     "medianWords": 267,
+     "joinedMedian": 59.7,
+     "pagesMedian": 100,
+     "class1Median": 67.8,
+     "at90": 0,
+     "at95": 0
     },
     "StoryWeaver 3": {
-     "books": 6,
-     "medianWords": 1058,
-     "joinedMedian": 13.5,
+     "books": 70,
+     "medianWords": 597.5,
+     "joinedMedian": 59.4,
      "pagesMedian": 100,
-     "class1Median": 86.5,
-     "at90": 2,
+     "class1Median": 66,
+     "at90": 0,
+     "at95": 0
+    },
+    "StoryWeaver 4": {
+     "books": 16,
+     "medianWords": 1409.5,
+     "joinedMedian": 60.9,
+     "pagesMedian": 100,
+     "class1Median": 67.1,
+     "at90": 0,
      "at95": 0
     },
     "Global Storybooks 1": {
      "books": 5,
      "medianWords": 36,
-     "joinedMedian": 15,
-     "pagesMedian": 37.5,
-     "class1Median": 85,
-     "at90": 1,
+     "joinedMedian": 68.9,
+     "pagesMedian": 100,
+     "class1Median": 62.2,
+     "at90": 0,
      "at95": 0
     },
     "Global Storybooks 2": {
      "books": 10,
-     "medianWords": 127,
-     "joinedMedian": 11.8,
-     "pagesMedian": 72.7,
-     "class1Median": 88.2,
-     "at90": 1,
-     "at95": 1
+     "medianWords": 137.5,
+     "joinedMedian": 65.4,
+     "pagesMedian": 100,
+     "class1Median": 65.1,
+     "at90": 0,
+     "at95": 0
     },
     "Global Storybooks 3": {
      "books": 8,
-     "medianWords": 373.5,
-     "joinedMedian": 17.6,
+     "medianWords": 400.5,
+     "joinedMedian": 57.8,
      "pagesMedian": 100,
-     "class1Median": 82.4,
+     "class1Median": 65.7,
      "at90": 0,
      "at95": 0
     },
     "Global Storybooks 4": {
      "books": 4,
-     "medianWords": 508,
-     "joinedMedian": 11.2,
-     "pagesMedian": 97.5,
-     "class1Median": 88.8,
-     "at90": 1,
+     "medianWords": 550.5,
+     "joinedMedian": 56.7,
+     "pagesMedian": 100,
+     "class1Median": 68.5,
+     "at90": 0,
      "at95": 0
     },
     "Global Storybooks 5": {
      "books": 2,
-     "medianWords": 796.5,
-     "joinedMedian": 14.4,
+     "medianWords": 849.5,
+     "joinedMedian": 63.6,
      "pagesMedian": 100,
-     "class1Median": 85.6,
+     "class1Median": 62.4,
      "at90": 0,
      "at95": 0
     }
    },
    "class1Shelf": {
-    "at90": 26,
-    "at95": 9,
-    "of": 76
+    "at90": 1,
+    "at95": 0,
+    "of": 312
    },
    "teachingOrder": {
     "chart": {
-     "10": 1.2,
-     "20": 1.6,
-     "30": 2,
-     "40": 4.1,
-     "50": 36.3,
-     "60": 86.8,
-     "80": 92
+     "10": 15.7,
+     "20": 26,
+     "30": 37.6,
+     "40": 46.2,
+     "50": 50.9,
+     "60": 56,
+     "80": 70.6
     },
     "frequency": {
-     "10": 13,
-     "20": 39.4,
-     "30": 67.9,
-     "40": 83.1,
-     "50": 90.4,
-     "60": 93.4,
-     "80": 97.4
+     "10": 19.2,
+     "20": 33.8,
+     "30": 49.4,
+     "40": 63.1,
+     "50": 74.3,
+     "60": 80.8,
+     "80": 89.9
     },
     "greedy": {
-     "10": 13,
-     "20": 40.5,
-     "30": 67.9,
-     "40": 83.8,
-     "50": 90.4,
-     "60": 93.8,
-     "80": 97.4
+     "10": 22.9,
+     "20": 35.8,
+     "30": 49.4,
+     "40": 64.2,
+     "50": 74.5,
+     "60": 80.8,
+     "80": 89.9
     }
    },
-   "unicodeCheck": {
-    "words": 24003,
-    "agreeWords": 24001,
-    "share": 99.99,
-    "unicode": "16.0"
+   "dictionary": {
+    "words": 130976,
+    "listed": 124839,
+    "share": 95.3
    },
-   "randomLevel1": {
-    "books": 13,
-    "at90": 6
+   "phonicsCheck": {
+    "words": 556,
+    "pass": 543,
+    "laterWords": 139,
+    "later": 136,
+    "failed": [
+     {
+      "word": "taxi",
+      "needs": [
+       "i as in ski"
+      ]
+     },
+     {
+      "word": "go",
+      "needs": [
+       "o as in go"
+      ]
+     },
+     {
+      "word": "zebra",
+      "needs": [
+       "e as in me"
+      ]
+     },
+     {
+      "word": "he",
+      "needs": [
+       "e as in me"
+      ]
+     },
+     {
+      "word": "we",
+      "needs": [
+       "e as in me"
+      ]
+     },
+     {
+      "word": "she",
+      "needs": [
+       "e as in me"
+      ]
+     },
+     {
+      "word": "me",
+      "needs": [
+       "e as in me"
+      ]
+     },
+     {
+      "word": "bow",
+      "needs": [
+       "ow as in snow"
+      ]
+     },
+     {
+      "word": "row",
+      "needs": [
+       "ow as in snow"
+      ]
+     },
+     {
+      "word": "sure",
+      "needs": [
+       "s as in sugar"
+      ]
+     },
+     {
+      "word": "champion",
+      "needs": [
+       "i as in ski"
+      ]
+     },
+     {
+      "word": "beast",
+      "needs": [
+       "ea"
+      ]
+     },
+     {
+      "word": "cream",
+      "needs": [
+       "ea"
+      ]
+     }
+    ],
+    "slipped": [
+     "spied",
+     "flue",
+     "woe"
+    ]
+   },
+   "level1": {
+    "books": 92,
+    "at90": 1,
+    "median": 69.1,
+    "shares": [
+     64.7,
+     90.3,
+     69.5,
+     65.7,
+     78.4,
+     67.2,
+     67,
+     74.2,
+     74,
+     69.1,
+     74,
+     62.4,
+     75.8,
+     73.8,
+     59.2,
+     71.9,
+     74.4,
+     71.3,
+     70.1,
+     60.3,
+     80.2,
+     73,
+     75.4,
+     71,
+     74.8,
+     68.6,
+     65.4,
+     75.6,
+     64.1,
+     63.1,
+     72.6,
+     73,
+     71.4,
+     84.2,
+     73.3,
+     61,
+     77.4,
+     73.3,
+     51.9,
+     73.9,
+     64.6,
+     69.5,
+     68.4,
+     67.7,
+     61.3,
+     72.2,
+     64.8,
+     69.6,
+     66.3,
+     75.5,
+     74.4,
+     77,
+     73.2,
+     67.3,
+     58.3,
+     75.9,
+     64.1,
+     63.6,
+     64.6,
+     64.3,
+     71.2,
+     65.9,
+     79.3,
+     57.5,
+     74.6,
+     69,
+     62.1,
+     69,
+     66,
+     80.9,
+     56.3,
+     68.3,
+     68.6,
+     65.6,
+     71.3,
+     67,
+     74.7,
+     69,
+     59.2,
+     71.1,
+     65.1,
+     70.6,
+     60.8,
+     65.1,
+     63.8,
+     69.6,
+     70,
+     76,
+     62.2,
+     63.9,
+     47.6,
+     60.8
+    ],
+    "medianNoNames": 69,
+    "at90NoNames": 1,
+    "planMedian": 9,
+    "within5": 20,
+    "at90Later": 80
+   }
+  },
+  "es": {
+   "books": 36,
+   "words": 9189,
+   "joinedWordShare": 20.1,
+   "distinctJoined": 17,
+   "levels": {
+    "Global Storybooks 1": {
+     "books": 5,
+     "medianWords": 41,
+     "joinedMedian": 17.4,
+     "pagesMedian": 50,
+     "class1Median": 95.2,
+     "at90": 4,
+     "at95": 3
+    },
+    "Global Storybooks 2": {
+     "books": 10,
+     "medianWords": 144,
+     "joinedMedian": 20.6,
+     "pagesMedian": 96.9,
+     "class1Median": 94.1,
+     "at90": 6,
+     "at95": 3
+    },
+    "Global Storybooks 3": {
+     "books": 8,
+     "medianWords": 435.5,
+     "joinedMedian": 18.1,
+     "pagesMedian": 100,
+     "class1Median": 93.1,
+     "at90": 6,
+     "at95": 2
+    },
+    "Global Storybooks 4": {
+     "books": 4,
+     "medianWords": 577,
+     "joinedMedian": 20.5,
+     "pagesMedian": 100,
+     "class1Median": 93.4,
+     "at90": 4,
+     "at95": 1
+    },
+    "Global Storybooks 5": {
+     "books": 2,
+     "medianWords": 879.5,
+     "joinedMedian": 19.5,
+     "pagesMedian": 100,
+     "class1Median": 91.6,
+     "at90": 2,
+     "at95": 0
+    }
+   },
+   "class1Shelf": {
+    "at90": 28,
+    "at95": 14,
+    "of": 36
+   },
+   "teachingOrder": {
+    "chart": {
+     "10": 25.2,
+     "20": 64.3,
+     "30": 79.9,
+     "40": 95.6,
+     "50": 100,
+     "60": 100,
+     "80": 100
+    },
+    "frequency": {
+     "10": 32,
+     "20": 71.6,
+     "30": 89.4,
+     "40": 97.7,
+     "50": 99.3,
+     "60": 99.3,
+     "80": 99.3
+    },
+    "greedy": {
+     "10": 33.5,
+     "20": 72.4,
+     "30": 89.4,
+     "40": 97.7,
+     "50": 99.3,
+     "60": 99.3,
+     "80": 99.3
+    }
+   },
+   "level1": {
+    "books": 5,
+    "at90": 4,
+    "median": 95.2,
+    "shares": [
+     94.1,
+     95.2,
+     85.4,
+     100,
+     95.7
+    ],
+    "medianNoNames": 95.2,
+    "at90NoNames": 4,
+    "planMedian": 0,
+    "within5": 5,
+    "at90Later": 5
    }
   },
   "hi": {
@@ -253,9 +563,216 @@
     "share": 99.98,
     "unicode": "16.0"
    },
-   "randomLevel1": {
-    "books": 44,
-    "at90": 36
+   "level1": {
+    "books": 49,
+    "at90": 41,
+    "median": 94.4,
+    "shares": [
+     94.9,
+     90.9,
+     87.4,
+     92.4,
+     94.1,
+     95.7,
+     83.2,
+     95.4,
+     91.4,
+     96.7,
+     96.9,
+     96,
+     92.3,
+     95.3,
+     97.5,
+     94.4,
+     94.4,
+     93.1,
+     88.3,
+     96.6,
+     94.7,
+     97,
+     96.3,
+     84.4,
+     94,
+     92.5,
+     94.6,
+     90.7,
+     94.1,
+     96.6,
+     94.9,
+     98.5,
+     96.4,
+     93.6,
+     81,
+     98.3,
+     93.4,
+     94.6,
+     89.1,
+     91.8,
+     85,
+     79.5,
+     97.7,
+     90.3,
+     94.7,
+     96,
+     95.2,
+     93.3,
+     98.8
+    ],
+    "medianNoNames": 94.4,
+    "at90NoNames": 41,
+    "planMedian": 0,
+    "within5": 49,
+    "at90Later": 49
+   }
+  },
+  "bn": {
+   "books": 76,
+   "words": 24003,
+   "joinedWordShare": 12.9,
+   "distinctJoined": 108,
+   "levels": {
+    "StoryWeaver 1": {
+     "books": 13,
+     "medianWords": 107,
+     "joinedMedian": 13,
+     "pagesMedian": 81.8,
+     "class1Median": 87,
+     "at90": 6,
+     "at95": 4
+    },
+    "StoryWeaver 2": {
+     "books": 18,
+     "medianWords": 283,
+     "joinedMedian": 8.4,
+     "pagesMedian": 92.5,
+     "class1Median": 91.6,
+     "at90": 11,
+     "at95": 2
+    },
+    "StoryWeaver 3": {
+     "books": 6,
+     "medianWords": 1058,
+     "joinedMedian": 13.5,
+     "pagesMedian": 100,
+     "class1Median": 86.5,
+     "at90": 2,
+     "at95": 0
+    },
+    "Global Storybooks 1": {
+     "books": 5,
+     "medianWords": 36,
+     "joinedMedian": 15,
+     "pagesMedian": 37.5,
+     "class1Median": 85,
+     "at90": 1,
+     "at95": 0
+    },
+    "Global Storybooks 2": {
+     "books": 10,
+     "medianWords": 127,
+     "joinedMedian": 11.8,
+     "pagesMedian": 72.7,
+     "class1Median": 88.2,
+     "at90": 1,
+     "at95": 1
+    },
+    "Global Storybooks 3": {
+     "books": 8,
+     "medianWords": 373.5,
+     "joinedMedian": 17.6,
+     "pagesMedian": 100,
+     "class1Median": 82.4,
+     "at90": 0,
+     "at95": 0
+    },
+    "Global Storybooks 4": {
+     "books": 4,
+     "medianWords": 508,
+     "joinedMedian": 11.2,
+     "pagesMedian": 97.5,
+     "class1Median": 88.8,
+     "at90": 1,
+     "at95": 0
+    },
+    "Global Storybooks 5": {
+     "books": 2,
+     "medianWords": 796.5,
+     "joinedMedian": 14.4,
+     "pagesMedian": 100,
+     "class1Median": 85.6,
+     "at90": 0,
+     "at95": 0
+    }
+   },
+   "class1Shelf": {
+    "at90": 26,
+    "at95": 9,
+    "of": 76
+   },
+   "teachingOrder": {
+    "chart": {
+     "10": 1.2,
+     "20": 1.6,
+     "30": 2,
+     "40": 4.1,
+     "50": 36.3,
+     "60": 86.8,
+     "80": 92
+    },
+    "frequency": {
+     "10": 13,
+     "20": 39.4,
+     "30": 67.9,
+     "40": 83.1,
+     "50": 90.4,
+     "60": 93.4,
+     "80": 97.4
+    },
+    "greedy": {
+     "10": 13,
+     "20": 40.5,
+     "30": 67.9,
+     "40": 83.8,
+     "50": 90.4,
+     "60": 93.8,
+     "80": 97.4
+    }
+   },
+   "unicodeCheck": {
+    "words": 24003,
+    "agreeWords": 24001,
+    "share": 99.99,
+    "unicode": "16.0"
+   },
+   "level1": {
+    "books": 18,
+    "at90": 7,
+    "median": 85.6,
+    "shares": [
+     98.1,
+     100,
+     83.4,
+     78.8,
+     84.2,
+     92.9,
+     96.9,
+     92.8,
+     97,
+     81.7,
+     87,
+     83.7,
+     84.5,
+     82.6,
+     92.9,
+     80.6,
+     85,
+     86.2
+    ],
+    "medianNoNames": 85.6,
+    "at90NoNames": 7,
+    "planMedian": 1,
+    "within5": 18,
+    "at90Later": 18
    }
   },
   "mr": {
@@ -341,9 +858,57 @@
     "share": 99.99,
     "unicode": "16.0"
    },
-   "randomLevel1": {
+   "level1": {
     "books": 40,
-    "at90": 10
+    "at90": 10,
+    "median": 84.8,
+    "shares": [
+     81.3,
+     73.3,
+     79.9,
+     72.7,
+     81,
+     73,
+     95.1,
+     90.1,
+     94,
+     70.4,
+     90.7,
+     85.8,
+     84.5,
+     89.9,
+     82.6,
+     72.5,
+     86.2,
+     77.2,
+     90.5,
+     87.2,
+     81.4,
+     85.8,
+     88.5,
+     78.7,
+     82.6,
+     81.3,
+     94.1,
+     94.3,
+     72.9,
+     93.5,
+     85.1,
+     92.9,
+     85.5,
+     97.8,
+     84.6,
+     87.1,
+     81.4,
+     83.3,
+     78.5,
+     89
+    ],
+    "medianNoNames": 84.8,
+    "at90NoNames": 10,
+    "planMedian": 1.5,
+    "within5": 37,
+    "at90Later": 39
    }
   }
  }

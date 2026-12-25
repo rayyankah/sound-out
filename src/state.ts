@@ -1,5 +1,5 @@
 // What the visitor has told us about each child. Stored only in this browser.
-import type { Lang } from './engine/scripts.ts';
+import { LANGS, type Lang } from './engine/scripts.ts';
 
 export interface HistoryItem {
   t: string; // ISO date and time
@@ -24,11 +24,15 @@ export interface Stored {
   active: Record<Lang, string>;
 }
 
-const KEY = 'soundout.v1';
+const KEY = 'soundout.v2';
+const perLang = <T>(f: () => T) => Object.fromEntries(LANGS.map((l) => [l, f()])) as Record<Lang, T>;
 
 export function emptyStore(): Stored {
-  return { v: 1, lang: 'bn', children: { bn: [], hi: [], mr: [] }, active: { bn: '', hi: '', mr: '' } };
+  return { v: 1, lang: 'en', children: perLang<ChildRecord[]>(() => []), active: perLang(() => '') };
 }
+
+/** What a saved sign looks like. Anything else in a file or a link is dropped. */
+export const UNIT = /^[VCKMPJHLDWSEB]:/;
 
 function isChild(x: any): x is ChildRecord {
   return (
@@ -49,8 +53,8 @@ export function loadStore(): Stored {
     const s = JSON.parse(raw);
     if (s?.v !== 1) return emptyStore();
     const out = emptyStore();
-    out.lang = s.lang === 'hi' || s.lang === 'mr' ? s.lang : 'bn';
-    for (const l of ['bn', 'hi', 'mr'] as const) {
+    out.lang = LANGS.includes(s.lang) ? s.lang : 'en';
+    for (const l of LANGS) {
       out.children[l] = (s.children?.[l] || []).filter(isChild);
       out.active[l] = typeof s.active?.[l] === 'string' ? s.active[l] : '';
     }
@@ -85,14 +89,14 @@ export function importChild(text: string): { lang: Lang; child: ChildRecord } | 
   } catch {
     return 'This file is not a Sound Out list. It could not be read as JSON.';
   }
-  if (d?.app !== 'Sound Out' || !isChild(d.child) || !['bn', 'hi', 'mr'].includes(d.lang)) {
+  if (d?.app !== 'Sound Out' || !isChild(d.child) || !LANGS.includes(d.lang)) {
     return 'This file is not a Sound Out list.';
   }
   const child: ChildRecord = {
     id: newId(),
     name: String(d.child.name).slice(0, 40),
     sample: false,
-    known: d.child.known.filter((u: unknown) => typeof u === 'string' && /^[VCKMPJH]:/.test(u as string)).slice(0, 2000),
+    known: d.child.known.filter((u: unknown) => typeof u === 'string' && UNIT.test(u as string)).slice(0, 2000),
     sight: d.child.sight.filter((w: unknown) => typeof w === 'string').slice(0, 2000),
     history: d.child.history.filter((h: any) => h && typeof h.t === 'string' && typeof h.what === 'string').slice(0, 500),
   };

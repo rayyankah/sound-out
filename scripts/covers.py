@@ -8,8 +8,8 @@ import json, os, re, io, time, urllib.request
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-UA = {'User-Agent': 'sound-out covers (github.com/rayyankah/sound-out)'}
-SAMPLES = ['0064']
+UA = {'User-Agent': 'book-covers/1.0'}
+SAMPLES = ['0064', '0156']  # books whose page pictures are shown
 
 
 def get(url, binary=False):
@@ -44,16 +44,18 @@ def small(b, width):
 
 
 nums = {'pb': set(), 'asp': set()}
-for lang in ['bn', 'hi', 'mr']:
+for lang in ['en', 'es', 'hi', 'bn', 'mr']:
     for b in json.load(open(os.path.join(ROOT, 'public', 'data', f'{lang}.json'), encoding='utf-8'))['books']:
         kind, n = b['id'].split('-')
         nums[kind].add(n)
 
-out = {'pb': {}, 'asp': {}, 'fetched': time.strftime('%Y-%m-%d')}
+IMAGES = os.path.join(ROOT, 'data', 'images.json')
+out = json.load(open(IMAGES, encoding='utf-8')) if os.path.exists(IMAGES) else {'pb': {}, 'asp': {}}  # books fetched before are kept
+out['fetched'] = time.strftime('%Y-%m-%d')
 os.makedirs(os.path.join(ROOT, 'public', 'covers'), exist_ok=True)
 
 pb = tree('pb-imagebank')
-for n in sorted(nums['pb']):
+for n in sorted(nums['pb'] - set(out['pb'])):
     files = sorted(p for p in pb if p.startswith(f'medium/{n}/') and p.endswith('.jpg'))
     if not files:
         continue
@@ -77,13 +79,18 @@ for n in sorted(nums['pb']):
     time.sleep(.3)
 
 gsn = tree('gsn-imagebank')
-for n in sorted(nums['asp']):
+for n in sorted(nums['asp'] - (set(out['asp']) if os.path.isdir(os.path.join(ROOT, 'public', 'books', 'asp-0156')) else set(out['asp']) - {'0156'})):
     files = sorted(p for p in gsn if p.startswith(f'{n}/') and p.endswith('.jpg'))
     if not files:
         continue
     out['asp'][n] = {'n': len(files), 'ok': list(range(1, len(files) + 1)), 'by': []}
     b = get(f'https://raw.githubusercontent.com/global-asp/gsn-imagebank/master/{files[0]}', True)
     open(os.path.join(ROOT, 'public', 'covers', f'asp-{n}.jpg'), 'wb').write(small(b, 240))
+    if n in SAMPLES:
+        os.makedirs(os.path.join(ROOT, 'public', 'books', f'asp-{n}'), exist_ok=True)
+        for k, f in enumerate(files, 1):
+            b = get(f'https://raw.githubusercontent.com/global-asp/gsn-imagebank/master/{f}', True)
+            open(os.path.join(ROOT, 'public', 'books', f'asp-{n}', f'{k:02d}.jpg'), 'wb').write(small(b, 640))
     print('asp', n, len(files), 'pictures', flush=True)
     time.sleep(.3)
 

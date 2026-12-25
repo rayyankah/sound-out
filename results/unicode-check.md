@@ -1,6 +1,6 @@
 # Our splitter against the Unicode standard
 
-Made 2026-12-24 with Node v24.11.1 (ICU 77.1, Unicode 16.0). For each distinct word, our akshara boundaries are compared with `Intl.Segmenter` grapheme clusters.
+Made 2026-12-25 with Node v24.11.1 (ICU 77.1, Unicode 16.0). For each distinct word, our akshara boundaries are compared with `Intl.Segmenter` grapheme clusters.
 
 ## Bangla
 

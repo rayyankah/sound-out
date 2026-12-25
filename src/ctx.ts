@@ -19,8 +19,11 @@ export interface Ctx {
   redraw(): void;
 }
 
+/** One made-up child and one real book for each language. */
 export const SAMPLE = {
-  bn: { name: 'Rafi', book: 'pb-0064', gloss: 'My Friends', friend: 'বন্ধু' },
-  hi: { name: 'Arjun', book: 'pb-0064', gloss: 'My Friends', friend: 'दोस्त' },
-  mr: { name: 'Sai', book: 'pb-0064', gloss: 'My Friends', friend: 'मित्र' },
+  en: { name: 'Sam', book: 'pb-0064' },
+  es: { name: 'Mateo', book: 'asp-0156' },
+  hi: { name: 'Arjun', book: 'pb-0064' },
+  bn: { name: 'Rafi', book: 'pb-0064' },
+  mr: { name: 'Sai', book: 'pb-0064' },
 } as const;

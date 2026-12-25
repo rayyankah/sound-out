@@ -16,7 +16,7 @@ export function practiseView(ctx: Ctx, unitParam?: string): HTMLElement {
     unit = suggestNext(lib, c, books.length ? books : lib.books, 1)[0]?.unit || '';
   }
   if (!unit) {
-    return h('section', { class: 'card' }, h('h2', null, 'Practice card'), h('p', null, `${name} already knows every sign in these books.`));
+    return h('section', { class: 'card' }, h('h2', null, 'Practice card'), h('p', null, `${name} already knows every ${s.term[0]} in these books.`));
   }
   const known = c.known.has(unit);
   const words = practiceWords(lib, c, unit, 12);
@@ -35,6 +35,10 @@ export function practiseView(ctx: Ctx, unitParam?: string): HTMLElement {
     built = [h('span', { lang: ctx.lang }, parts.join(' + ')), ' → ', h('span', { lang: ctx.lang, class: 'eg' }, unit.slice(2))];
   } else if (kind === 'sign') {
     built = [h('span', { lang: ctx.lang }, `${s.carrier} + ${unitLabel(unit, s).slice(s.carrier.length)}`), ' → ', h('span', { lang: ctx.lang, class: 'eg' }, unitLabel(unit, s))];
+  } else if (kind === 'blend') {
+    built = [[...unit.slice(2)].join(' + ')];
+  } else if (s.latin && kind !== 'letter') {
+    built = [unitName(unit, s)];
   } else if (kind === 'phala') {
     const letters = ctx.lang === 'bn' ? ['ক', 'ব', 'ম'] : ['क', 'प', 'ग'];
     const b = unit.slice(2);
@@ -59,9 +63,9 @@ export function practiseView(ctx: Ctx, unitParam?: string): HTMLElement {
       { class: 'row no-print' },
       h('button', { class: 'btn', type: 'button', onclick: () => window.print() }, 'Print this card'),
       known
-        ? h('span', { class: 'muted' }, `${name} already knows this sign.`)
+        ? h('span', { class: 'muted' }, `${name} already knows this ${s.term[0]}.`)
         : h('button', { class: 'btn ghost', type: 'button', onclick: learn }, `${name} has learned it`),
-      h('a', { class: 'btn ghost', href: '#/next' }, 'Choose another sign'),
+      h('a', { class: 'btn ghost', href: '#/next' }, `Choose another ${s.term[0]}`),
     ),
     h(
       'article',
@@ -70,25 +74,25 @@ export function practiseView(ctx: Ctx, unitParam?: string): HTMLElement {
         'header',
         { class: 'pc-head' },
         h('div', { class: 'pc-glyph', lang: ctx.lang }, unitLabel(unit, s)),
-        h('div', null, h('p', { class: 'pc-kind' }, unitName(unit, s)), built.length ? h('p', { class: 'pc-built' }, ...built) : null, h('p', { class: 'muted small' }, `Practice card for ${name} · Sound Out`)),
+        h('div', null, s.latin ? null : h('p', { class: 'pc-kind' }, unitName(unit, s)), built.length ? h('p', { class: 'pc-built' }, ...built) : null, h('p', { class: 'muted small' }, `Practice card for ${name}`)),
       ),
       h('h3', null, 'Words to read'),
       words.length
         ? h('ol', { class: 'pc-words', lang: ctx.lang }, ...words.map((w) => h('li', null, w)))
-        : h('p', { class: 'muted' }, `No word in these books uses this sign together with only signs ${name} knows. Teach a letter it is built from first.`),
-      h('p', { class: 'muted small' }, `Each word comes from the books on this site and uses only signs ${name} already knows, plus this one.`),
+        : h('p', { class: 'muted' }, `No word in these books uses this ${s.term[0]} with only ${s.term[1]} ${name} knows, so teach another one first.`),
+      h('p', { class: 'muted small' }, `Every word comes from the books and uses only ${s.term[1]} ${name} knows, plus this one.`),
       sentences.length ? h('h3', null, 'Sentences to read') : null,
       sentences.length
         ? h('ul', { class: 'pc-sents' }, ...sentences.map((x) => h('li', null, h('span', { lang: ctx.lang }, x.text), h('span', { class: 'muted small src' }, ` from “${x.title}”`))))
         : null,
-      up.length ? h('h3', null, `Books this opens for ${name}`) : null,
+      up.length ? h('h3', null, `Books that get easier for ${name}`) : null,
       up.length
         ? h(
             'ul',
             { class: 'pc-books small' },
             ...up.slice(0, 8).map((x) => {
               const b = before.find((y) => y.book.id === x.book.id)!;
-              return h('li', null, h('span', { lang: ctx.lang }, x.book.title), ` · ${Math.floor(b.share * 100)}% → ${Math.floor(x.share * 100)}%`);
+              return h('li', null, h('span', { lang: ctx.lang }, x.book.title), `, from ${Math.floor(b.share * 100)}% to ${Math.floor(x.share * 100)}%`);
             }),
           )
         : null,

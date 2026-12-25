@@ -4,19 +4,16 @@ import '@fontsource/noto-sans-bengali/400.css';
 import '@fontsource/noto-sans-bengali/600.css';
 import '@fontsource/noto-sans-devanagari/400.css';
 import '@fontsource/noto-sans-devanagari/600.css';
-import '@fontsource/noto-serif/600.css';
-import '@fontsource/noto-serif/700.css';
-import '@fontsource/noto-serif-bengali/400.css';
-import '@fontsource/noto-serif-bengali/600.css';
-import '@fontsource/noto-serif-devanagari/400.css';
-import '@fontsource/noto-serif-devanagari/600.css';
+import '@fontsource/andika/400.css';
+import '@fontsource/andika/700.css';
 import './styles.css';
 
 import { h } from './ui/dom.ts';
 import type { Ctx } from './ctx.ts';
 import { SAMPLE } from './ctx.ts';
 import { LANGS, SCRIPTS, type Lang } from './engine/scripts.ts';
-import { buildLibrary, presetUnits, shelf, type Library, type RawLibrary, type Book } from './engine/library.ts';
+import { buildLibrary, presetUnits, presetSight, shelf, type Library, type RawLibrary, type Book } from './engine/library.ts';
+import { loadEnglish } from './engine/latin.ts';
 import { loadStore, saveStore, newId, type ChildRecord } from './state.ts';
 import { lookView } from './ui/look.ts';
 import { tellView, checkView, check } from './ui/tell.ts';
@@ -35,7 +32,11 @@ let saveWarned = false;
 
 async function getLib(lang: Lang): Promise<Library> {
   if (libs[lang]) return libs[lang]!;
-  const r = await fetch(`./data/${lang}.json`);
+  const [r, words] = await Promise.all([fetch(`./data/${lang}.json`), lang === 'en' ? fetch('./data/en-words.json') : null]);
+  if (words) {
+    if (!words.ok) throw new Error(`The English word list could not be loaded (${words.status}).`);
+    loadEnglish(await words.json());
+  }
   if (!r.ok) throw new Error(`The ${SCRIPTS[lang].language} books could not be loaded (${r.status}).`);
   const raw = (await r.json()) as RawLibrary;
   libs[lang] = buildLibrary(raw);
@@ -48,7 +49,7 @@ function activeChild(lang: Lang, lib: Library): ChildRecord {
   if (!c) {
     c = list[0];
     if (!c) {
-      c = { id: newId(), name: SAMPLE[lang].name, sample: true, known: [...presetUnits(lib, 'class1')], sight: [], history: [] };
+      c = { id: newId(), name: SAMPLE[lang].name, sample: true, known: [...presetUnits(lib, 'class1')], sight: presetSight(lang, 'class1'), history: [] };
       list.push(c);
     }
     store.active[lang] = c.id;
@@ -63,7 +64,7 @@ function counts(lib: Library, c: ChildRecord) {
 
 function makeCtx(lang: Lang, lib: Library): Ctx {
   const child = activeChild(lang, lib);
-  if (child.history.length === 0) child.history.push({ t: new Date().toISOString(), what: child.sample ? 'Started as the made-up sample child (End of Class 1)' : 'Started', ...counts(lib, child) });
+  if (child.history.length === 0) child.history.push({ t: new Date().toISOString(), what: 'Started', ...counts(lib, child) });
   const ctx: Ctx = {
     lang,
     lib,
@@ -114,7 +115,7 @@ const STEPS = [
 
 function header(ctx: Ctx, route: string) {
   const name = ctx.child.name;
-  const labels: Record<string, string> = { tell: `What ${name} knows`, look: 'Look at a book', shelf: `${name}'s shelf`, next: 'Next sign', practise: 'Practise' };
+  const labels: Record<string, string> = { tell: `What ${name} knows`, look: 'Look at a book', shelf: `${name}'s shelf`, next: `Next ${ctx.lib.script.term[0]}`, practise: 'Practice card' };
   return h(
     'header',
     { class: 'top' },
@@ -125,22 +126,21 @@ function header(ctx: Ctx, route: string) {
       h(
         'div',
         { class: 'child-bar' },
-        h('span', null, h('strong', null, name), ctx.child.sample ? h('span', { class: 'muted' }, ' · made-up child') : null, h('span', { class: 'muted' }, ` · ${ctx.child.known.length} signs`)),
-        h('a', { href: '#/tell', class: 'small' }, ctx.child.sample ? 'Set up your own child' : 'Change'),
+        h('span', null, h('strong', null, name), ctx.child.sample ? h('span', { class: 'muted' }, ' (made up)') : null, h('span', { class: 'muted' }, ` knows ${ctx.child.known.length} ${ctx.lib.script.term[1]}`)),
+        h('a', { href: '#/tell', class: 'small' }, ctx.child.sample ? 'Add a child' : 'Change'),
       ),
       h(
-        'div',
-        { class: 'lang', role: 'group', 'aria-label': 'Language of the books' },
-        ...LANGS.map((l) =>
-          h('button', { type: 'button', class: 'lang-btn' + (ctx.lang === l ? ' on' : ''), 'aria-pressed': String(ctx.lang === l), lang: l, title: SCRIPTS[l].language, onclick: () => ctx.lang !== l && ctx.setLang(l) }, SCRIPTS[l].nativeName),
-        ),
+        'label',
+        { class: 'lang' },
+        h('span', null, 'Books in'),
+        h('select', { onchange: (e: Event) => ctx.setLang((e.target as HTMLSelectElement).value as Lang) }, ...LANGS.map((l) => h('option', { value: l, selected: ctx.lang === l }, SCRIPTS[l].language))),
       ),
     ),
     h(
       'nav',
       { class: 'steps', 'aria-label': 'Steps' },
       ...STEPS.map((s) => h('a', { class: 'step' + (route === s.key || (route === 'check' && s.key === 'tell') ? ' on' : ''), href: `#/${s.key}` }, h('span', { class: 'step-n' }, String(s.n)), h('span', { class: 'step-l' }, labels[s.key]))),
-      h('a', { class: 'step evidence-link' + (route === 'evidence' ? ' on' : ''), href: '#/evidence' }, h('span', { class: 'step-l' }, 'How we know')),
+      h('a', { class: 'step evidence-link' + (route === 'evidence' ? ' on' : ''), href: '#/evidence' }, h('span', { class: 'step-l' }, 'The numbers')),
     ),
   );
 }
@@ -193,7 +193,7 @@ async function render(scrollTop = false) {
     case 'import':
       view = importView(ctx, parts.slice(1).join('/'), async (p) => {
         const lib2 = await getLib(p.l);
-        const child = childFrom(p, presetUnits(lib2, 'class1'));
+        const child = childFrom(p, presetUnits(lib2, 'class1'), presetSight(p.l, 'class1'));
         child.history.push({ t: new Date().toISOString(), what: 'Opened from a shared link', ...counts(lib2, child) });
         store.children[p.l].push(child);
         store.active[p.l] = child.id;
@@ -214,7 +214,7 @@ function footer(ctx: Ctx) {
   return h(
     'footer',
     { class: 'foot small muted' },
-    h('p', null, `Books: ${ctx.lib.books.length} open-licensed ${ctx.lib.script.language} stories from ${[...new Set(ctx.lib.books.map((b) => b.origin))].join(' and the ')}, CC BY. Lists stay in this browser. No account, no tracking. Works offline after the first visit.`),
+    h('p', null, `Books: ${ctx.lib.books.length} open-licensed ${ctx.lib.script.language} stories from ${[...new Set(ctx.lib.books.map((b) => b.origin))].join(' and the ')}, CC BY. Children's lists stay in this browser. After your first visit the site also works offline.`),
     h('p', null, 'Made for ConstructEd 2026 · ', h('a', { href: 'https://github.com/rayyankah/sound-out', target: '_blank', rel: 'noopener' }, 'Code and data')),
   );
 }

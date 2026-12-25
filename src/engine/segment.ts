@@ -2,8 +2,9 @@
 // know to sound each one out: letters, vowel signs, marks, the ra and ya signs,
 // and every other consonant cluster as one joined letter.
 import { type ScriptInfo, isWordChar } from './scripts.ts';
+import { isSilent, latinExample, latinLabel, segmentEnglish, segmentSpanish } from './latin.ts';
 
-export type UnitKind = 'vowel' | 'letter' | 'sign' | 'mark' | 'phala' | 'joined' | 'halant';
+export type UnitKind = 'vowel' | 'letter' | 'sign' | 'mark' | 'phala' | 'joined' | 'halant' | 'pair' | 'team' | 'other' | 'blend';
 
 export interface Akshara {
   start: number; // index into the word string (UTF-16)
@@ -23,7 +24,17 @@ export function unitKind(u: string): UnitKind {
     case 'V':
       return 'vowel';
     case 'C':
+    case 'L':
       return 'letter';
+    case 'D': // English: sh, ck
+    case 'E': // Spanish: ch, ll
+      return 'pair';
+    case 'W':
+      return 'team';
+    case 'S':
+      return 'other';
+    case 'B':
+      return 'blend';
     case 'K':
       return 'sign';
     case 'M':
@@ -46,6 +57,7 @@ function isCons(ch: string | undefined, s: ScriptInfo): boolean {
 }
 
 export function segmentWord(word: string, s: ScriptInfo): Akshara[] {
+  if (s.latin) return s.lang === 'en' ? segmentEnglish(word) : segmentSpanish(word);
   const w = word;
   const n = w.length;
   const out: Akshara[] = [];
@@ -153,6 +165,16 @@ export function unitsOfWord(word: string, s: ScriptInfo): string[] {
 /** Split text into words of this script and everything else, keeping every character. */
 export function tokenize(text: string, s: ScriptInfo): Segment[] {
   const out: Segment[] = [];
+  if (s.latin) {
+    let at = 0;
+    for (const m of text.matchAll(/[A-Za-zÀ-ÖØ-öø-ÿ]+(?:['’][A-Za-zÀ-ÖØ-öø-ÿ]+)*/g)) {
+      if (m.index > at) out.push({ text: text.slice(at, m.index), word: false });
+      out.push({ text: m[0], word: true });
+      at = m.index + m[0].length;
+    }
+    if (at < text.length) out.push({ text: text.slice(at), word: false });
+    return out;
+  }
   let buf = '';
   let inWord = false;
   const flush = () => {
@@ -180,6 +202,7 @@ export function tokenize(text: string, s: ScriptInfo): Segment[] {
 
 /** How a unit is written on its own, for a chip or a card. */
 export function unitLabel(u: string, s: ScriptInfo): string {
+  if (s.latin) return latinLabel(u);
   const body = u.slice(2);
   switch (u[0]) {
     case 'K':
@@ -200,6 +223,13 @@ export function unitLabel(u: string, s: ScriptInfo): string {
 /** A short English name for a unit. */
 export function unitName(u: string, s: ScriptInfo): string {
   const k = unitKind(u);
+  if (s.latin) {
+    const eg = latinExample(u);
+    if (k === 'letter') return 'letter';
+    if (k === 'blend') return 'blend';
+    if (isSilent(u)) return `silent, as in ${eg}`;
+    return `as in ${eg}`;
+  }
   if (k === 'phala') {
     const b = u.slice(2);
     if (b === 'reph') return s.lang === 'bn' ? 'reph (রেফ)' : 'reph (रेफ)';

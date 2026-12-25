@@ -1,34 +1,34 @@
-// How we know: every number here is read from results made by scripts/measure.ts.
+// The numbers: every one on this page is read from results made by scripts/measure.ts.
 import { h, svg } from './dom.ts';
 import type { Ctx } from '../ctx.ts';
-import type { Lang } from '../engine/scripts.ts';
+import { LANGS, SCRIPTS } from '../engine/scripts.ts';
 
-function levelBars(m: any, lang: Lang): SVGElement {
-  const rows = Object.entries(m.languages[lang].levels as Record<string, any>).filter(([k]) => k.startsWith('StoryWeaver'));
-  const W = 460;
-  const H = 210;
-  const max = 16;
-  const bw = 64;
-  const gap = (W - 40 - rows.length * bw) / Math.max(1, rows.length);
-  const kids: SVGElement[] = [];
-  for (let y = 0; y <= max; y += 4) {
-    const yy = H - 30 - (y / max) * (H - 60);
-    kids.push(svg('line', { x1: 36, x2: W, y1: yy, y2: yy, class: 'grid' }));
-    kids.push(svg('text', { x: 30, y: yy + 4, class: 'axis', 'text-anchor': 'end' }, `${y}%`));
+/** Every Level 1 book as one dot, placed by how much of it the same child can sound out. */
+export function levelDots(shares: number[], name: string): SVGElement {
+  const W = 760;
+  const X = (v: number) => 30 + (v / 100) * (W - 60);
+  const bins = new Map<number, number>();
+  const step = 2;
+  const r = 5.4;
+  const tallest = Math.max(...shares.map((s) => Math.floor(s / step)).reduce((m, b) => m.set(b, (m.get(b) || 0) + 1), new Map<number, number>()).values());
+  const H = 60 + tallest * r * 2.1;
+  const base = H - 34;
+  const kids: SVGElement[] = [svg('rect', { x: X(90), y: 8, width: X(100) - X(90) + 8, height: base - 4, class: 'zone' }), svg('text', { x: X(100) + 8, y: 24, class: 'axis zone-t', 'text-anchor': 'end' }, 'fits this child')];
+  for (const v of [0, 20, 40, 60, 80, 100]) {
+    kids.push(svg('line', { x1: X(v), x2: X(v), y1: base + 2, y2: base + 8, class: 'tick' }));
+    kids.push(svg('text', { x: X(v), y: base + 24, class: 'axis', 'text-anchor': 'middle' }, `${v}%`));
   }
-  rows.forEach(([k, r], i) => {
-    const x = 40 + gap / 2 + i * (bw + gap);
-    const v = r.joinedMedian as number;
-    const bh = (v / max) * (H - 60);
-    kids.push(svg('rect', { x, y: H - 30 - bh, width: bw, height: bh, rx: 4, class: k.endsWith(' 1') ? 'bar-hi' : 'bar-lo' }));
-    kids.push(svg('text', { x: x + bw / 2, y: H - 36 - bh, class: 'val', 'text-anchor': 'middle' }, `${v}%`));
-    kids.push(svg('text', { x: x + bw / 2, y: H - 12, class: 'axis', 'text-anchor': 'middle' }, `Level ${k.slice(-1)} (${r.books})`));
-  });
-  return svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart', role: 'img', 'aria-label': 'Share of words with a joined letter in the median book, by publisher level' }, ...kids);
+  kids.push(svg('line', { x1: X(0), x2: X(100), y1: base + 2, y2: base + 2, class: 'tick' }));
+  for (const s of [...shares].sort((a, b) => a - b)) {
+    const b = Math.floor(s / step);
+    const n = bins.get(b) || 0;
+    bins.set(b, n + 1);
+    kids.push(svg('circle', { cx: X((b + 0.5) * step), cy: base - r - 1 - n * r * 2.1, r, class: s >= 90 ? 'dot ok' : 'dot' }));
+  }
+  return svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart', role: 'img', 'aria-label': `Each of the ${shares.length} ${name} books labelled Level 1, by the share of its words one child can sound out` }, ...kids);
 }
 
-function orderLines(m: any, lang: Lang): SVGElement {
-  const t = m.languages[lang].teachingOrder;
+function orderLines(t: any): SVGElement {
   const ks = Object.keys(t.chart).map(Number);
   const W = 460;
   const H = 220;
@@ -42,134 +42,113 @@ function orderLines(m: any, lang: Lang): SVGElement {
   for (const k of ks) kids.push(svg('text', { x: X(k), y: H - 10, class: 'axis', 'text-anchor': 'middle' }, String(k)));
   const line = (key: string, cls: string) => svg('path', { d: ks.map((k, i) => `${i ? 'L' : 'M'}${X(k)},${Y(t[key][k])}`).join(' '), class: cls });
   kids.push(line('chart', 'ln-chart'), line('frequency', 'ln-freq'), line('greedy', 'ln-greedy'));
-  return svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart', role: 'img', 'aria-label': 'Share of words a child can sound out after learning N signs, for three teaching orders' }, ...kids);
+  return svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart', role: 'img', 'aria-label': 'Share of words a child can sound out after learning a number of sounds, for three teaching orders' }, ...kids);
 }
+
+const link = (href: string, text: string) => h('a', { href, target: '_blank', rel: 'noopener' }, text);
 
 export function evidenceView(ctx: Ctx): HTMLElement {
   const m = ctx.measure;
   if (!m) return h('section', { class: 'card' }, h('p', null, 'The measurements could not be loaded. Reload the page, or read results/measure.md in the code repository.'));
-  const lang = ctx.lang;
-  const L = m.languages[lang];
-  const name = ctx.lib.script.language;
-  const l1 = L.levels['StoryWeaver 1'];
-  const l3 = L.levels['StoryWeaver 3'];
+  const L = m.languages[ctx.lang];
+  const s = ctx.lib.script;
+  const name = s.language;
+  const [term, terms] = s.term;
+  const l1 = L.level1;
   const t = L.teachingOrder;
-  const table = (by: string) =>
-    h(
-      'table',
-      { class: 'tbl small' },
-      h('thead', null, h('tr', null, ...['Level', 'Books', 'Words with a joined letter', 'Pages with one', 'End-of-Class-1 child can sound out', 'Books at 90%+', 'at 95%+'].map((x) => h('th', null, x)))),
-      h(
-        'tbody',
-        null,
-        ...Object.entries(L.levels as Record<string, any>)
-          .filter(([k]) => k.startsWith(by))
-          .map(([k, r]) => h('tr', null, h('td', null, k.replace(by + ' ', '')), h('td', null, r.books), h('td', null, `${r.joinedMedian}%`), h('td', null, `${r.pagesMedian}%`), h('td', null, `${r.class1Median}%`), h('td', null, r.at90), h('td', null, r.at95))),
-      ),
-    );
+  const n = (x: number) => x.toLocaleString('en');
+
   const all = h(
     'table',
-    { class: 'tbl small' },
-    h('thead', null, h('tr', null, ...['', 'Books', 'Level 1 books', 'Words with a joined letter, median Level 1 book', 'Level 3', 'Level 1 books an End-of-Class-1 child can sound out at 90%+', 'Split agrees with Unicode'].map((x) => h('th', null, x)))),
+    { class: 'tbl' },
+    h('thead', null, h('tr', null, ...['Language', 'Books', 'Labelled Level 1', 'Median share the child can sound out', 'Suit the child (90% or more)'].map((x) => h('th', null, x)))),
     h(
       'tbody',
       null,
-      ...(Object.entries(m.languages) as [string, any][]).map(([k, v]) =>
-        h(
-          'tr',
-          { class: k === lang ? 'on' : '' },
-          h('td', null, h('strong', null, ({ bn: 'Bangla', hi: 'Hindi', mr: 'Marathi' } as Record<string, string>)[k])),
-          h('td', null, v.books),
-          h('td', null, v.levels['StoryWeaver 1']?.books ?? '–'),
-          h('td', null, v.levels['StoryWeaver 1'] ? `${v.levels['StoryWeaver 1'].joinedMedian}%` : '–'),
-          h('td', null, v.levels['StoryWeaver 3'] ? `${v.levels['StoryWeaver 3'].joinedMedian}%` : '–'),
-          h('td', null, v.randomLevel1 ? `${v.randomLevel1.at90} of ${v.randomLevel1.books}` : '–'),
-          h('td', null, v.unicodeCheck ? `${v.unicodeCheck.share}% of ${v.unicodeCheck.words.toLocaleString('en')} words` : '–'),
-        ),
-      ),
+      ...LANGS.map((k) => {
+        const v = m.languages[k];
+        return h('tr', { class: k === ctx.lang ? 'on' : '' }, h('td', null, h('strong', null, SCRIPTS[k].language)), h('td', null, v.books), h('td', null, v.level1.books), h('td', null, `${v.level1.median}%`), h('td', null, `${v.level1.at90} of ${v.level1.books}`));
+      }),
     ),
   );
+
+  const check =
+    ctx.lang === 'en'
+      ? h(
+          'p',
+          null,
+          `England's phonics guide Letters and Sounds lists words for each stage. Of the ${L.phonicsCheck.words} words it gives for the first year, our split lets a first-year child sound out `,
+          h('strong', null, String(L.phonicsCheck.pass)),
+          `. Of the ${L.phonicsCheck.laterWords} it saves for the second year, ${L.phonicsCheck.later} stay out of reach. The ${L.phonicsCheck.words - L.phonicsCheck.pass} we disagree on are listed in results/phonics-check.md.`,
+        )
+      : ctx.lang === 'es'
+        ? h('p', null, 'Spanish is spelled by fixed rules, so the app applies those rules, and we checked them on words chosen by hand in the tests. There is no larger outside check for Spanish yet.')
+        : h(
+            'p',
+            null,
+            `We compared our split with the Unicode standard's own rules for ${name}. They agree on `,
+            h('strong', null, `${n(L.unicodeCheck.agreeWords)} of ${n(L.unicodeCheck.words)} words`),
+            '. The differences are listed in results/unicode-check.md.',
+          );
+
   return h(
     'div',
     { class: 'evidence' },
-    h('section', { class: 'card' }, h('h2', null, 'How we know'), h('p', { class: 'lead' }, 'Every number on this site is counted by the app’s own code from open-licensed children’s books, and can be counted again with one command.'), all),
     h(
       'section',
       { class: 'card' },
-      h('h3', null, `${name} in detail`),
-      h('p', { class: 'lead' }, `We split every word of ${L.books} open ${name} children's books (${L.words.toLocaleString('en')} words) into the signs a child must know, and counted. ${L.joinedWordShare}% of all words have a joined letter or a ra/ya sign.`),
-      l1 && l3
-        ? h('p', null, `In the median book that StoryWeaver labels Level 1, ${l1.joinedMedian}% of words have a joined letter. At Level 3 it is ${l3.joinedMedian}%. A child who knows every letter, vowel sign and mark, but no joined letters, can sound out ${l1.class1Median}% of the median Level 1 book. ${l1.at90} of the ${l1.books} Level 1 books reach 90%.`)
-        : null,
-      h('p', { class: 'muted small' }, `Medians of each book's own share. Levels are the publishers' own: StoryWeaver's for Pratham Books stories, matched by exact title, and Global Storybooks' for African Storybook translations. Fetched ${ctx.lib.raw.levelsFetched}.`),
+      h('h1', { class: 'ev-title' }, `${l1.at90} of ${l1.books} ${name} books labelled Level 1 suit a child ${m.stage[ctx.lang]}.`),
+      levelDots(l1.shares, name),
+      h('p', { class: 'muted small' }, `Each dot is one Level 1 book, placed by the share of its words that child can sound out. Teachers usually look for 90% or more. The labels are the publishers' own, from ${ctx.lang === 'es' ? 'Global Storybooks' : ctx.lang === 'mr' ? 'StoryWeaver' : 'StoryWeaver and Global Storybooks'}, fetched ${ctx.lib.raw.levelsFetched}.`),
+      ctx.lang === 'en' ? h('p', { class: 'muted small' }, `The stories come from India and Africa, so some have names that are hard to sound out. Leaving names out, it is ${l1.at90NoNames} of ${l1.books}.`) : null,
+      ctx.lang === 'en' ? h('p', null, `A year later the same child could sound out 90% of ${l1.at90Later} of these ${l1.books} books. So the label fits the second year of school, and a first-year child needs a median of ${l1.planMedian} more sounds before a Level 1 book fits.`) : null,
     ),
+    h('section', { class: 'card' }, h('h2', null, 'All five languages'), h('div', { class: 'tbl-wrap' }, all), h('p', { class: 'muted small' }, `English and Spanish teach letters and pairs first. For Hindi, Bangla and Marathi the child knows every letter and vowel sign, but no joined letters.`)),
     h(
       'section',
       { class: 'card two' },
-      h('div', null, h('h3', null, 'Words with a joined letter, median book, by StoryWeaver level'), levelBars(m, lang), h('p', { class: 'muted small' }, 'Book counts in brackets. Level 1 is marked because it is the level a beginner is given.')),
+      h('div', null, h('h2', null, 'Are words split correctly?'), check, ctx.lang === 'en' ? h('p', { class: 'muted small' }, `Sounds come from the CMU Pronouncing Dictionary, which has ${L.dictionary.share}% of the words in these books. The rest, mostly names, are split by the common spelling rules.`) : null),
       h(
         'div',
         null,
-        h('h3', null, 'Words a child can sound out after learning N signs'),
-        orderLines(m, lang),
-        h('p', { class: 'legend-lines small' }, h('span', { class: 'k-chart' }, 'alphabet chart order'), h('span', { class: 'k-freq' }, 'most used first'), h('span', { class: 'k-greedy' }, 'greedy: unlock the most words')),
-        h('p', { class: 'muted small' }, `After 30 signs: chart ${t.chart[30]}%, most used ${t.frequency[30]}%, greedy ${t.greedy[30]}%. The order is learned on half the books and tested on the other half, both ways. Greedy beats "most used" by under two points, so we do not claim a better global order.`),
+        h('h2', null, `Does the order of ${terms} matter?`),
+        orderLines(t),
+        h('p', { class: 'legend-lines small' }, h('span', { class: 'k-chart' }, 'usual teaching order'), h('span', { class: 'k-freq' }, 'most used first'), h('span', { class: 'k-greedy' }, 'Sound Out')),
+        h('p', { class: 'muted small' }, `Share of words a child can sound out after learning 10 to 80 ${terms}, tested on books that weren't used to choose the order. Sound Out does about as well as "most used first" over a whole library. Its count is useful for one child's next few books.`),
       ),
     ),
-    h(
-      'section',
-      { class: 'card two' },
-      h(
-        'div',
-        null,
-        h('h3', null, 'Against the simple way: pick a Level 1 book'),
-        L.randomLevel1
-          ? h('p', null, `For a child at the end of Class 1, a StoryWeaver Level 1 ${name} book picked at random is at 90% or more `, h('strong', null, `${L.randomLevel1.at90} times in ${L.randomLevel1.books}`), `. Sound Out lists ${L.class1Shelf.at90} of the ${L.books} books that are, whatever their label.`)
-          : null,
-      ),
-      h(
-        'div',
-        null,
-        h('h3', null, 'Is the splitting right?'),
-        L.unicodeCheck
-          ? h('p', null, `Our split of every word into aksharas was compared with the Unicode standard's own rules (Unicode ${L.unicodeCheck.unicode}, which keeps joined letters together). They match for `, h('strong', null, `${L.unicodeCheck.agreeWords.toLocaleString('en')} of ${L.unicodeCheck.words.toLocaleString('en')} words (${L.unicodeCheck.share}%)`), '. Every difference is listed in results/unicode-check.md.')
-          : null,
-      ),
-    ),
-    h('section', { class: 'card' }, h('h3', null, 'Every level, Pratham Books (StoryWeaver levels)'), table('StoryWeaver'), h('h3', null, 'African Storybook translations (Global Storybooks levels)'), table('Global Storybooks')),
     h(
       'section',
       { class: 'card' },
-      h('h3', null, 'What this does and does not show'),
+      h('h2', null, "What we can't say yet"),
       h(
         'ul',
         null,
-        h('li', null, '"Can sound out" means the child knows every sign in the word. Children also know some words by sight, so Sound Out lets the adult add sight words. It is a guide for choosing books, not a reading test.'),
-        h('li', null, 'The 90% and 95% cut-offs are the usual running-record bands for reading accuracy (Betts, 1946, and later practice). Researchers have argued about the exact numbers for young readers.'),
-        h('li', null, `The Bangla Level 1 result rests on ${l1 ? l1.books : 'a few'} books. The pattern is weaker in Hindi, where joined letters are rarer at Level 1 and rise slowly with level.`),
-        h('li', null, 'No child or teacher has used Sound Out yet. The first test we plan is in the README: one teacher, ten children, two weeks.'),
-        h('li', null, 'Joined letters are counted from Unicode, not from how a font draws them. A few clusters look like two letters side by side in some fonts.'),
+        h('li', null, 'No child or teacher has used Sound Out yet. The README has a plan for a first test with one teacher and ten children over two weeks.'),
+        h('li', null, `"Can sound out" means the child knows every ${term} in the word. It says nothing about whether the child knows what the word means.`),
+        h('li', null, 'The 90% and 95% lines are the ones teachers use in running records. Researchers still argue about the exact numbers.'),
+        ctx.lang === 'en' ? h('li', null, 'The English split follows American pronunciation, so a few words, such as "bath", may differ from how your class says them.') : null,
+        ctx.lang === 'es' ? h('li', null, 'The Spanish shelf is small, and the publisher gave a level to only some of its books.') : null,
       ),
     ),
     h(
       'section',
       { class: 'card' },
-      h('h3', null, 'Why this matters'),
+      h('h2', null, 'Why reading by age ten matters'),
       h(
         'ul',
         null,
-        h('li', null, 'In 2024, only 23.4% of Class 3 children in government schools in rural India could read a Class 2 text. ', h('a', { href: 'https://asercentre.org/wp-content/uploads/2022/12/ASER-2024-National-findings.pdf', target: '_blank', rel: 'noopener' }, 'ASER 2024')),
-        h('li', null, 'Akshara scripts have hundreds of symbols. Kannada has more than 400, and weak akshara knowledge is what poor readers have in common. ', h('a', { href: 'https://link.springer.com/article/10.1007/s11145-010-9258-7', target: '_blank', rel: 'noopener' }, 'Nag and Snowling, 2011')),
-        h('li', null, 'Children take years longer to learn akshara than English children take to learn letters. ', h('a', { href: 'https://doi.org/10.1111/j.1467-9817.2007.00329.x', target: '_blank', rel: 'noopener' }, 'Nag, 2007')),
-        h('li', null, 'Decodable books in an akshara script exist, made by hand for one teaching sequence, for example in Nepal. ', h('a', { href: 'https://shared.rti.org/content/nepal-decodable-book-dadhi-and-ajit', target: '_blank', rel: 'noopener' }, 'Room to Read and RTI')),
+        h('li', null, 'In the United States, 40% of fourth graders read below the Basic level in 2024. ', link('https://www.nationsreportcard.gov/reports/reading/2024/g4_8/', 'The Nation’s Report Card')),
+        h('li', null, 'In low- and middle-income countries, about 70% of ten-year-olds can’t read and understand a simple text. ', link('https://www.worldbank.org/en/news/press-release/2022/06/23/70-of-10-year-olds-now-in-learning-poverty-unable-to-read-and-understand-a-simple-text', 'World Bank and UNICEF, 2022')),
+        h('li', null, 'In rural India, 23.4% of Class 3 children in government schools could read a Class 2 text in 2024. ', link('https://asercentre.org/wp-content/uploads/2022/12/ASER-2024-National-findings.pdf', 'ASER 2024')),
       ),
     ),
     h(
       'section',
       { class: 'card' },
-      h('h3', null, 'Run it yourself'),
-      h('p', { class: 'small' }, 'The books, the levels and every number here are rebuilt by three commands in the code repository: ', h('code', null, 'npm run levels'), ', ', h('code', null, 'npm run library'), ', ', h('code', null, 'npm run measure'), '.'),
-      h('p', { class: 'small' }, 'Books: ', ...ctx.lib.raw.sources.map((s: any, i: number) => [i ? ' and ' : '', h('a', { href: s.repo, target: '_blank', rel: 'noopener' }, s.name)]).flat(), '. Only books under a plain CC BY licence are used. Each book page shows its own credits.'),
+      h('h2', null, 'Count it again'),
+      h('p', null, 'Everything here is rebuilt from the code repository with ', h('code', null, 'npm run levels'), ', ', h('code', null, 'npm run library'), ' and ', h('code', null, 'npm run measure'), '.'),
+      h('p', { class: 'small' }, 'Books: ', ...ctx.lib.raw.sources.map((x: any, i: number) => [i ? ' and ' : '', link(x.repo, x.name)]).flat(), '. All are under a plain CC BY licence, and each book page shows its credits.'),
     ),
   );
 }

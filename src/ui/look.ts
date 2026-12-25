@@ -2,12 +2,17 @@
 import { h, pct, tween, toast } from './dom.ts';
 import type { Ctx } from '../ctx.ts';
 import { SAMPLE } from '../ctx.ts';
-import { bookStat, shelf, pastedBook, runningRecord, canSoundOut, type Book, type RunningRecord } from '../engine/library.ts';
-import { detectLang, scriptOf } from '../engine/scripts.ts';
+import { bookStat, shelf, pastedBook, runningRecord, canSoundOut, missingOf, type Book, type RunningRecord, planFor } from '../engine/library.ts';
+import { detectLang, scriptOf, SCRIPTS } from '../engine/scripts.ts';
 import { joinedParts, unitKind, unitLabel, unitName } from '../engine/segment.ts';
 import { pageEl, unitChip, openWord } from './words.ts';
+import { shapeEl, shapeMap } from './shapes.ts';
 
-const BAND_TEXT = { easy: 'Easy now: 95% or more', help: 'With help: 90 to 94%', notyet: 'Too hard for now: under 90%' } as const;
+const BAND_TEXT = { easy: 'Easy now', help: 'Fine with help', notyet: 'Too hard for now' } as const;
+
+/** What the made-up child of each language knows. */
+const CLASS1 = 'who knows every letter but no joined letters';
+const STAGE = { en: 'at the end of the first year of school', es: 'who knows every letter but no blends', hi: CLASS1, bn: CLASS1, mr: CLASS1 } as const;
 
 // What was shown last time, so that the words that just opened can be marked as they change.
 const lastShare: Record<string, number> = {};
@@ -16,6 +21,15 @@ const lastCount: Record<string, number> = {};
 
 // Listening mode: which book, which word positions were missed, and the result once done.
 let listen: { book: string; missed: Set<number>; result: RunningRecord | null; picks: Set<string> } | null = null;
+
+// The page as the child meets it (shapes) or as an adult reads it (underlines).
+// Until somebody chooses, a made-up child's book opens in the child's view and a real child's in the adult's.
+let childView: boolean | null = null;
+// Shapes stay the same while the book is open, so teaching one spelling doesn't redraw the others.
+let shapesFor = '';
+let shapes = new Map<string, number>();
+
+let justTaught = '';
 
 let showEnglish = localStorage.getItem('soundout.english') !== 'off';
 
@@ -26,7 +40,7 @@ export function bandPill(band: 'easy' | 'help' | 'notyet', short = false) {
 
 export function levelText(b: Book): string {
   if (b.pasted) return 'Your own text';
-  return b.level ? `${b.levelBy} Level ${b.level}` : 'No publisher level';
+  return b.level ? `Level ${b.level}` : 'No level given';
 }
 
 export function findBook(ctx: Ctx, id: string | undefined): Book {
@@ -70,7 +84,23 @@ export function lookView(ctx: Ctx, bookId?: string, pageNo = 1): HTMLElement {
     queueMicrotask(() => tween(bigNum, from, st.share, pct, 700));
   }
   lastShare[key] = st.share;
-  if (opened > 0) queueMicrotask(() => toast(`${opened} more word${opened === 1 ? '' : 's'} ${name} can sound out in this book.`));
+
+  const asChild = childView ?? ctx.child.sample;
+  if (shapesFor !== key) {
+    shapesFor = key;
+    shapes = shapeMap(st.blockers.map(([u]) => u));
+  }
+  for (const [u] of st.blockers) if (!shapes.has(u)) shapes.set(u, shapes.size);
+  if (justTaught && opened === 0) {
+    // Some words need two new spellings, so say which one is still in the way.
+    const near = ctx.lib.types.find((t, i) => book.tokens.includes(i) && t.units.includes(justTaught) && missingOf(t, c).length > 0);
+    if (near) {
+      const next = missingOf(near, c)[0];
+      queueMicrotask(() => toast(`"${near.text}" still needs ${unitLabel(next, s)}, ${unitName(next, s)}.`));
+    }
+  }
+  justTaught = '';
+  if (opened > 0) queueMicrotask(() => toast(`${name} can now sound out ${opened} more word${opened === 1 ? '' : 's'}.`));
 
   const sh = shelf(ctx.lib, c);
   const at90 = sh.filter((x) => x.share >= 0.9).length;
@@ -117,7 +147,7 @@ export function lookView(ctx: Ctx, bookId?: string, pageNo = 1): HTMLElement {
         { class: 'page' },
         n > 1 ? h('span', { class: 'page-no', 'aria-label': `Page ${p}` }, String(p)) : h('span'),
         pic ? h('img', { class: 'page-pic', src: pic, alt: '', loading: 'lazy', onerror: (e: Event) => (e.target as HTMLElement).remove() }) : null,
-        h('div', { class: 'page-body' }, pageEl(ctx, book.pageSegs[p - 1], { onWord, first: firstPos[p - 1], reading, lifted }), en ? h('p', { class: 'page-en' }, en) : null),
+        h('div', { class: 'page-body' }, pageEl(ctx, book.pageSegs[p - 1], { onWord, first: firstPos[p - 1], reading, lifted, shapes: asChild ? shapes : null }), en ? h('p', { class: 'page-en' }, en) : null),
       ),
     );
   }
@@ -135,38 +165,46 @@ export function lookView(ctx: Ctx, bookId?: string, pageNo = 1): HTMLElement {
       .map((b) => h('option', { value: b.id, selected: b.id === book.id }, `${b.title}${b.englishTitle ? ` (${b.englishTitle})` : ''} · ${levelText(b)}`)),
   );
 
-  const blockers = st.blockers.slice(0, 4);
-  const teach = (u: string) => ctx.update(`Learned ${unitLabel(u, s)}`, (ch) => ch.known.push(u));
+  // Until the book fits, list the sounds in the order that gets there soonest. After that, whatever is left.
+  const plan = planFor(ctx.lib, book, c);
+  const inBook = new Map(st.blockers);
+  const blockers: [string, number][] = plan.length ? plan.slice(0, 5).map((u) => [u, inBook.get(u) || 0]) : st.blockers.slice(0, 4);
+  const term = s.term[0];
+  const teach = (u: string) => ((justTaught = u), ctx.update(`Learned ${unitLabel(u, s)}`, (ch) => ch.known.push(u)));
   const blockRow = (u: string, count: number) =>
     h(
       'li',
       null,
-      unitChip(ctx, u, { big: true }),
+      asChild ? h('span', { class: 'chip big shape-chip' }, shapeEl(shapes.get(u) ?? 0)) : unitChip(ctx, u, { big: true }),
       h(
         'div',
         { class: 'blk-text' },
-        h('strong', null, unitName(u, s), unitKind(u) === 'joined' ? h('span', { class: 'parts', lang: ctx.lang }, ` ${joinedParts(u, s).join(' + ')}`) : null),
-        h('span', { class: 'muted' }, `stops ${count} word${count === 1 ? '' : 's'} in this book`),
+        h('strong', null, s.latin || asChild ? h('span', { class: 'eg', lang: ctx.lang }, unitLabel(u, s), ' ') : null, h('span', { class: s.latin ? 'as-in' : '' }, unitName(u, s)), unitKind(u) === 'joined' ? h('span', { class: 'parts', lang: ctx.lang }, ` ${joinedParts(u, s).join(' + ')}`) : null),
+        h('span', { class: 'muted' }, `in ${count} word${count === 1 ? '' : 's'} here`),
       ),
-      h('button', { class: 'btn', type: 'button', onclick: () => teach(u), text: 'Knows it now' }),
+      h('button', { class: 'btn teach', type: 'button', onclick: () => teach(u), 'aria-label': `Teach ${name} the ${term} ${unitLabel(u, s)}, ${unitName(u, s)}`, text: 'Teach it' }),
     );
   const harder = sh.filter((x) => x.band === 'help' && x.book.id !== book.id).slice(0, 3);
   const blockPart = () =>
     blockers.length
-      ? [h('h3', { class: 'h-small' }, `What stops ${name} in this book`), h('ul', { class: 'blockers' }, ...blockers.map(([u, k]) => blockRow(u, k)))]
+      ? [
+          h('h3', { class: 'h-small' }, plan.length ? `${plan.length} ${plan.length === 1 ? term : s.term[1]} until this ${book.pasted ? 'text' : 'book'} fits ${name}` : `Still new to ${name} here`),
+          h('ul', { class: 'blockers' }, ...blockers.map(([u, k]) => blockRow(u, k))),
+          plan.length > blockers.length ? h('p', { class: 'muted small' }, `and ${plan.length - blockers.length} more`) : null,
+        ]
       : [
           h('h3', { class: 'h-small' }, `Nothing stops ${name} in this book`),
           harder.length ? h('p', { class: 'muted small' }, `Books a little harder for ${name}:`) : null,
           harder.length ? h('ul', { class: 'mini-books' }, ...harder.map((x) => h('li', null, h('a', { href: `#/look/${x.book.id}/1`, lang: ctx.lang }, x.book.title), h('span', { class: 'muted small' }, ` ${pct(x.share)}`)))) : null,
         ];
-  const shelfLine = () => h('p', { class: 'shelf-line' }, h('a', { href: '#/shelf' }, `${at90} of ${ctx.lib.books.length} books`), ` on this site are at 90% or more for ${name}.`);
+  const shelfLine = () => h('p', { class: 'shelf-line' }, h('a', { href: '#/shelf' }, `${at90} of ${ctx.lib.books.length} books`), ` suit ${name} today.`);
 
   const otherWords = book.pasted ? countOtherWords(book) : 0;
   const statTop = [
     h('p', { class: 'stat-lead' }, `${name} can sound out`),
     h('p', { class: 'stat-num' }, bigNum, h('span', { class: 'stat-of' }, `of the ${st.total} words in this ${book.pasted ? 'text' : 'book'}`)),
     bandPill(st.band),
-    otherWords ? h('p', { class: 'muted small' }, `${otherWords} word${otherWords === 1 ? '' : 's'} in another script (for example English) were not counted.`) : null,
+    otherWords ? h('p', { class: 'muted small' }, `${otherWords} word${otherWords === 1 ? '' : 's'} in another script weren't counted.`) : null,
   ];
 
   let side: HTMLElement;
@@ -176,9 +214,8 @@ export function lookView(ctx: Ctx, bookId?: string, pageNo = 1): HTMLElement {
       'aside',
       { class: 'stat-col card listen' },
       h('h3', null, `Listening to ${name} read`),
-      h('p', null, `Ask ${name} to read ${start === 1 && end === n ? 'the book' : `pages ${start} to ${end}`} aloud. Tap every word ${name} misses or can't say. Tap again to undo.`),
+      h('p', null, `Ask ${name} to read ${start === 1 && end === n ? 'the book' : `pages ${start} to ${end}`} aloud, and tap every word that goes wrong.`),
       h('p', { class: 'listen-count' }, h('strong', null, String(missed)), ` missed of ${shownPositions.length} words`),
-      h('p', { class: 'muted small' }, 'The underlines are hidden while you listen, so they don’t guide you.'),
       h(
         'div',
         { class: 'row' },
@@ -209,14 +246,14 @@ export function lookView(ctx: Ctx, bookId?: string, pageNo = 1): HTMLElement {
       'aside',
       { class: 'stat-col card listen' },
       h('h3', null, `${name} read ${r.correct} of ${r.total} words`),
-      h('p', { class: 'stat-num' }, h('span', { class: 'big-num' }, pct(r.accuracy)), h('span', { class: 'stat-of' }, `read correctly. Sound Out expected ${pct(r.predicted)}.`)),
+      h('p', { class: 'stat-num' }, h('span', { class: 'big-num' }, pct(r.accuracy)), h('span', { class: 'stat-of' }, `read correctly. The list predicted ${pct(r.predicted)}.`)),
       bandPill(r.accuracy >= 0.95 ? 'easy' : r.accuracy >= 0.9 ? 'help' : 'notyet'),
-      r.learned.length ? h('p', { class: 'small pick-head' }, `Read correctly, but not on ${name}'s list yet:`) : null,
+      r.learned.length ? h('p', { class: 'small pick-head' }, `${name} read these, so add them to the list:`) : null,
       ...r.learned.slice(0, 6).map((x) => pick('+' + x.unit, h('span', null, 'in ', h('span', { lang: ctx.lang }, x.words.join(', '))), x.unit)),
-      r.doubtful.length ? h('p', { class: 'small pick-head' }, `On ${name}'s list, but missed every time:`) : null,
+      r.doubtful.length ? h('p', { class: 'small pick-head' }, `${name} missed these every time, so take them off:`) : null,
       ...r.doubtful.slice(0, 6).map((x) => pick('-' + x.unit, h('span', null, 'in ', h('span', { lang: ctx.lang }, x.words.join(', '))), x.unit)),
-      !r.learned.length && !r.doubtful.length ? h('p', { class: 'small' }, `What ${name} read matches the list. Nothing to change.`) : null,
-      r.missedWords.length ? h('p', { class: 'small muted' }, `Missed: `, h('span', { lang: ctx.lang }, [...new Set(r.missedWords)].slice(0, 12).join(', ')), r.doubtful.length ? '' : `. Every sign in them was read correctly in other words, so these may be slips or new words.`) : null,
+      !r.learned.length && !r.doubtful.length ? h('p', { class: 'small' }, `This matches ${name}'s list, so nothing needs to change.`) : null,
+      r.missedWords.length ? h('p', { class: 'small muted' }, `Missed: `, h('span', { lang: ctx.lang }, [...new Set(r.missedWords)].slice(0, 12).join(', ')), r.doubtful.length ? '' : `. ${name} read the same ${s.term[1]} correctly in other words, so these may be slips.`) : null,
       h(
         'div',
         { class: 'row' },
@@ -233,7 +270,7 @@ export function lookView(ctx: Ctx, bookId?: string, pageNo = 1): HTMLElement {
             listen = null;
             ctx.redraw();
           },
-          text: listen.picks.size ? 'Save and update the list' : 'Save this reading',
+          text: listen.picks.size ? 'Update the list' : 'Save this reading',
         }),
         h('button', { class: 'btn ghost', type: 'button', onclick: () => ((listen = null), ctx.redraw()), text: 'Discard' }),
       ),
@@ -248,28 +285,28 @@ export function lookView(ctx: Ctx, bookId?: string, pageNo = 1): HTMLElement {
       h('div', { class: 'only-wide' }, ...blockPart(), shelfLine()),
     );
   }
-  const lower = listen ? null : h('section', { class: 'card only-narrow' }, ...blockPart(), shelfLine());
+  const startListening = () => ((listen = { book: book.id, missed: new Set(), result: null, picks: new Set() }), ctx.redraw());
+  const lower = listen ? null : h('section', { class: 'card only-narrow' }, ...blockPart(), h('button', { class: 'btn ghost listen-btn intro-only', type: 'button', onclick: startListening }, `Listen to ${name} read it`), shelfLine());
   // Phones show the first blocker in the number card; the full list stays below the book.
 
-  const l1 = ctx.measure?.languages?.[ctx.lang]?.levels?.['StoryWeaver 1'];
-  const l3 = ctx.measure?.languages?.[ctx.lang]?.levels?.['StoryWeaver 3'];
-  const fact =
-    l1 && l3
-      ? ` In the ${l1.books} ${s.language} books StoryWeaver labels Level 1, the median book has ${l1.joinedMedian}% of words with a joined letter${ctx.lang === 'bn' ? `, as many as at Level 3 (${l3.joinedMedian}%)` : ` (Level 3: ${l3.joinedMedian}%)`}.`
-      : '';
+  // The opening screen of the made-up child: the problem in one sentence, and one thing to do.
   const intro =
     ctx.child.sample && book.id === SAMPLE[ctx.lang].book && !listen
       ? h(
-          'p',
+          'section',
           { class: 'intro' },
-          h('strong', null, 'Reading levels count words, not the joined letters a child hasn’t learned yet.'),
-          h('span', { class: 'fact' }, fact),
-          ` Below is “${SAMPLE[ctx.lang].gloss}”, a Level 1 book, as ${name} meets it: a made-up child at the end of Class 1 who knows every letter and vowel sign. The word ${name} can’t sound out most often here is friend, `,
-          h('span', { lang: ctx.lang }, SAMPLE[ctx.lang].friend),
-          `. Press “Knows it now” to teach ${name} a sign. `,
-          h('a', { href: '#/evidence' }, 'How we counted'),
+          h('h1', null, `This book is labelled Level ${book.level}. ${name} can sound out ${pct(st.share)} of it.`),
+          h(
+            'p',
+            null,
+            `${name} is a made-up child ${STAGE[ctx.lang]}. ${asChild ? 'Each shape' : 'Each marked part'} is a ${term} ${name} hasn't learned. `,
+            blockers.length ? h('strong', null, plan.length ? `Teach one and watch the page.` : 'This book fits now.') : h('strong', null, `Now ${name} can read all of it.`),
+          ),
         )
       : null;
+
+  const viewBtn = (on: boolean, label: string) =>
+    h('button', { type: 'button', class: 'seg-btn' + (asChild === on ? ' on' : ''), 'aria-pressed': String(asChild === on), onclick: () => ((childView = on), ctx.redraw()) }, label);
 
   const bookCol = h(
     'section',
@@ -277,25 +314,26 @@ export function lookView(ctx: Ctx, bookId?: string, pageNo = 1): HTMLElement {
     h(
       'div',
       { class: 'book-head' },
-      coverEl(book, 'head-cover'),
+      book.pics ? null : coverEl(book, 'head-cover'),
       h(
         'div',
         { class: 'head-text' },
         h('h2', { class: 'book-title' }, h('span', { lang: ctx.lang }, book.title), book.englishTitle ? h('span', { class: 'gloss' }, ` (${book.englishTitle})`) : null),
-        h('p', { class: 'muted small' }, [levelText(book), book.origin, book.licence].filter(Boolean).join(' · ')),
+        h('p', { class: 'muted small' }, [book.level ? `${book.levelBy} ${levelText(book)}` : levelText(book), book.origin].filter(Boolean).join(' · ')),
       ),
     ),
     h(
       'div',
       { class: 'book-tools' },
+      reading ? null : h('div', { class: 'seg', role: 'group', 'aria-label': 'How the page is shown' }, viewBtn(true, `What ${name} sees`), viewBtn(false, 'What you see')),
       picker,
-      h('button', { class: 'btn ghost', type: 'button', onclick: () => openPaste(ctx) }, 'Check your own text'),
+      h('button', { class: 'btn ghost', type: 'button', onclick: () => openPaste(ctx) }, 'Use your own text'),
       book.english
         ? h(
             'label',
             { class: 'toggle' },
             h('input', { type: 'checkbox', checked: showEnglish, onchange: (e: Event) => ((showEnglish = (e.target as HTMLInputElement).checked), localStorage.setItem('soundout.english', showEnglish ? 'on' : 'off'), ctx.redraw()) }),
-            ' English edition',
+            ' Show the English',
           )
         : null,
     ),
@@ -303,11 +341,11 @@ export function lookView(ctx: Ctx, bookId?: string, pageNo = 1): HTMLElement {
     pageNav,
     reading
       ? null
-      : h('p', { class: 'legend small' }, h('span', { class: 'legend-no' }, 'Underlined'), ` words have a sign ${name} has not learned yet. The marked part is that sign. Tap any word to see its parts.`),
-    book.credits ? h('p', { class: 'credits small muted' }, `${book.credits}. `, book.english ? 'English lines from the English edition. ' : '', book.url ? h('a', { href: book.url, target: '_blank', rel: 'noopener' }, 'Source') : null, ` · ${book.licence}`) : null,
+      : h('p', { class: 'legend small' }, ...(asChild ? [`Each shape is a ${term} ${name} hasn't learned. `] : [h('span', { class: 'legend-no' }, 'Underlined'), ` words have a ${term} ${name} hasn't learned. `]), 'Tap any word to see its parts.'),
+    book.credits ? h('p', { class: 'credits small muted' }, `${book.credits}. `, book.url ? h('a', { href: book.url, target: '_blank', rel: 'noopener' }, 'Source') : null, ` · ${book.licence}`) : null,
   );
 
-  return h('div', null, intro, h('div', { class: 'look' }, bookCol, side, lower));
+  return h('div', { class: intro ? 'has-intro' : '' }, intro, h('div', { class: 'look' }, bookCol, side, lower));
 }
 
 function countOtherWords(book: Book): number {
@@ -316,17 +354,19 @@ function countOtherWords(book: Book): number {
   return n;
 }
 
+const s0 = (ctx: Ctx) => ctx.lib.script.language;
+
 /** Paste any text and see it the same way. Nothing leaves the browser. */
 export function openPaste(ctx: Ctx) {
-  const dlg = h('dialog', { class: 'sheet wide', 'aria-label': 'Check your own text' });
+  const dlg = h('dialog', { class: 'sheet wide', 'aria-label': 'Use your own text' });
   const area = h('textarea', {
     rows: 8,
     lang: ctx.lang,
-    placeholder: { bn: 'এখানে বাংলা লেখা দিন। যেমন: আমার অনেক বন্ধু আছে।', hi: 'यहाँ हिन्दी लिखें। जैसे: मेरे बहुत सारे दोस्त हैं।', mr: 'इथे मराठी लिहा. उदा.: मला खूप सारे मित्र आहेत.' }[ctx.lang],
+    placeholder: { en: 'The cat sat by the fire and fell asleep.', es: 'El gato duerme cerca del fuego.', bn: 'আমার অনেক বন্ধু আছে।', hi: 'मेरे बहुत सारे दोस्त हैं।', mr: 'मला खूप सारे मित्र आहेत.' }[ctx.lang],
     'aria-label': 'Your text',
   }) as HTMLTextAreaElement;
   const msg = h('p', { class: 'form-msg', role: 'alert' });
-  const live = h('p', { class: 'live small muted' }, 'As you type, Sound Out counts the words this child can sound out.');
+  const live = h('p', { class: 'live small muted' }, '');
   const close = () => {
     dlg.close();
     dlg.remove();
@@ -343,16 +383,20 @@ export function openPaste(ctx: Ctx) {
       return false;
     }
     const lang = detectLang(text);
+    const here = ctx.lib.script.language;
     if (!lang) {
-      const latin = (text.match(/[A-Za-z]/g) || []).length;
-      msg.textContent =
-        latin > 10
-          ? 'This text has no Bangla or Devanagari letters. If it came from an old Bijoy or SutonnyMJ document, it looks like English letters to a computer. Convert it to Unicode first (for example with Avro or an online Bijoy-to-Unicode converter), then paste it again.'
-          : 'Sound Out reads Bangla, Hindi and Marathi. This text has none of them.';
+      msg.textContent = `This text has no words Sound Out can read. It works with English, Spanish, Hindi, Bangla and Marathi.`;
       return false;
     }
     if (scriptOf(lang) !== scriptOf(ctx.lang)) {
-      msg.textContent = `This text is in ${lang === 'bn' ? 'the Bangla script' : 'Devanagari (Hindi or Marathi)'}. Switch the language at the top first, then paste it again.`;
+      msg.textContent =
+        ctx.lang === 'bn' && lang === 'en'
+          ? 'This text has no Bangla letters. If it came from an old Bijoy or SutonnyMJ document, convert it to Unicode first, because its letters look like English ones to a computer.'
+          : `This text isn't in ${here}. Close this box, choose its language under "Books in", and paste it again.`;
+      return false;
+    }
+    if (final && lang !== ctx.lang && ctx.lib.script.latin && text.length > 40) {
+      msg.textContent = `This looks like ${SCRIPTS[lang].language}. Close this box, choose ${SCRIPTS[lang].language} under "Books in", and paste it again.`;
       return false;
     }
     const b = pastedBook(ctx.lib, 'Your own text', text);
@@ -371,8 +415,8 @@ export function openPaste(ctx: Ctx) {
   };
   area.addEventListener('input', () => check(false));
   dlg.append(
-    h('div', { class: 'sheet-head' }, h('h2', null, 'Check your own text'), h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Close', onclick: close }, '×')),
-    h('p', { class: 'muted' }, `Paste a page of a class reader or a worksheet, or write a story for ${ctx.child.name}. It is checked against ${ctx.child.name}'s signs on this device and sent nowhere. A blank line starts a new page.`),
+    h('div', { class: 'sheet-head' }, h('h2', null, 'Use your own text'), h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Close', onclick: close }, '×')),
+    h('p', { class: 'muted' }, `Paste a page from any book or worksheet in ${s0(ctx)}, or write a story for ${ctx.child.name}. The text stays on this device.`),
     area,
     live,
     msg,

@@ -1,31 +1,32 @@
-# Five minutes with Sound Out
+# Sound Out in five minutes
 
-Open **https://rayyankah.github.io/sound-out/**. You don't need to read Bangla: every page of the opening book has its picture and its English line.
+Open **https://rayyankah.github.io/sound-out/**. If you have been there before, use a private window so that you start with the sample child.
 
-1. **0:00 · The opening page.** A real Level 1 book, "আমার বন্ধুরা" (My Friends), as Rafi meets it. Rafi is made up: a child at the end of Class 1 who knows every letter and vowel sign but no joined letters. Underlined words have a sign he hasn't learned. The big number says he can sound out 81% of the words, under the 90% line.
-2. **0:30 · Teach one sign.** On the right, press **Knows it now** next to ন্ধ (shown as ন + ধ). Ten words lose their underline, the number goes to 95%, and the book moves to *Easy now*. That joined letter is in বন্ধু, *friend*.
-3. **1:00 · Listen to him read.** Press **Listen to Rafi read it**. The underlines disappear. Tap two or three words as if he had missed them, then press **Rafi has finished**. You get his real accuracy beside the one Sound Out expected, and the signs he clearly knows or doesn't, with the words as evidence. Press **Save and update the list**.
-4. **1:45 · His shelf** (step 3). All 76 Bangla books, sorted for him, with covers and the publisher's level. At the bottom, **Make a link and a QR code** and scan it with your phone: the same list opens there.
-5. **2:30 · Next sign** (step 4). The signs that unlock the most words in his next books, with exact counts, compared with "next on the chart" and "most used".
-6. **3:00 · Practise** (step 5). A printable card of real words and sentences. Press **Rafi has learned it** and go back to the shelf.
-7. **3:30 · Your own text.** On step 2, press **Check your own text** and type or paste any Bangla, Hindi or Marathi. The count updates as you type. Try English or old Bijoy-font text to see how it answers.
-8. **4:00 · हिन्दी and मराठी** at the top. The same book in Hindi and Marathi, where *friend* is दोस्त and मित्र, both with a joined letter.
-9. **4:30 · How we know** (top right). The measurement behind every number, with its limits.
+1. **The first screen.** "My Friends" is labelled Level 1. Sam, a made-up child at the end of the first school year, can sound out **71%** of it. The shapes are spellings Sam hasn't learned. Try to read page 2 aloud.
+2. **Teach one sound.** Press **Teach it** beside *ie as in friend*. Eight words turn back into letters, and the number goes to **82%**. The panel says three more sounds would make the book fit.
+3. **What you see.** Press it to get the ordinary page back, with the new spellings underlined. Tap any word to see its parts.
+4. **Listen to Sam read it.** Press it, tap two words as if Sam had missed them, then **Sam has finished**. You get the accuracy, what the list predicted, and the sounds to add or take off.
+5. **Sam's shelf** (step 3). Every English book sorted for Sam. A book that is too hard says how many sounds away it is.
+6. **Next sound** (step 4). The sounds that open the most words in the books Sam is closest to reading. Press **Make a practice card** for a page you can print.
+7. **Use your own text** (step 2). Paste a few sentences from any page.
+8. **Books in: Hindi**, Bangla or Marathi. It is the same story, and the word for *friend* is blocked again. In Spanish it is *hambriento*, hungry, in a story about a crocodile.
+9. **The numbers** (top right). Each dot is a book labelled Level 1. One of 92 fits a first-year child.
 
-## Where things are in the code
+## Where things are
 
 | File | What it does |
 |---|---|
-| `src/engine/segment.ts` | Splits a word into aksharas and the signs a child must know |
-| `src/engine/library.ts` | Book shares, the shelf, next-sign counts, practice words and sentences, the running record |
-| `scripts/build-library.ts` | Builds the library from the open books at pinned commits |
-| `scripts/measure.ts` | Makes every published number (`results/measure.md`) |
-| `scripts/check-unicode.ts` | Compares the split with Unicode's grapheme rules (`results/unicode-check.md`) |
-| `test/` | Known words in two scripts, 20,000 random strings, exact-count checks on the real library, the running record |
+| `scripts/align-english.ts` | Matches the letters of an English word to its sounds |
+| `src/engine/latin.ts`, `src/engine/segment.ts` | Split a word into the parts a reader has to know |
+| `src/engine/library.ts` | Shares, plans, the shelf, next sounds, practice words, the reading record |
+| `src/ui/shapes.ts` | The made-up shapes |
+| `scripts/measure.ts` | Makes every published number |
+| `scripts/check-phonics.ts`, `scripts/check-unicode.ts` | The two outside checks |
+| `test/` | 64 tests |
 
 ## Questions you may have
 
-- **Is this a reading test?** The book view is not: it says which words a child can sound out from the signs he knows. The listening mode is a simple running record, the check teachers already use, and it is what corrects the list.
-- **Where do the levels come from?** From the publishers: StoryWeaver for Pratham Books, Global Storybooks for African Storybook translations.
-- **Does any data leave the browser?** No. There is no server and no tracking. A shared link carries the list inside itself.
-- **Why not AI?** The answer is in the script itself. Counting is exact and the same every time.
+- **Where do the levels come from?** From the publishers: StoryWeaver for Pratham Books and Global Storybooks for African Storybook.
+- **Why 90%?** Teachers use 90% and 95% correct in running records. Researchers still argue about the exact numbers.
+- **Aren't there decodable books and decodability scores already?** Yes. Decodable books are written for one teaching order, and scores such as Lexile's rate a text for a general reader. I found no tool that checks any book against one child's own list and corrects that list from the child's reading.
+- **Where do children's lists go?** They stay in the browser. A shared link carries the list inside itself.

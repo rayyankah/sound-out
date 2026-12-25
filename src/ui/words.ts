@@ -1,26 +1,37 @@
-﻿// Draw a page of a book the way one child meets it.
+// Draw a page of a book the way one child meets it.
 import { h } from './dom.ts';
 import type { Ctx } from '../ctx.ts';
-import type { PageSeg, WordType } from '../engine/library.ts';
+import type { Child, PageSeg, WordType } from '../engine/library.ts';
+import { shapeEl } from './shapes.ts';
 import { missingOf } from '../engine/library.ts';
 import { unitKind, unitLabel, unitName } from '../engine/segment.ts';
 
-export function wordEl(ctx: Ctx, t: WordType, ti: number): HTMLElement {
-  const miss = new Set(missingOf(t, ctx.sets()));
-  const sight = ctx.sets().sight.has(t.text);
+/** One word as the child meets it: unknown parts marked, or drawn as shapes. */
+export function wordEl(t: WordType, text: string, c: Child, latin: boolean, shapes: Map<string, number> | null): HTMLElement {
+  const miss = new Set(missingOf(t, c));
   if (miss.size === 0) {
-    return h('button', { class: 'w ok' + (sight ? ' sight' : ''), 'data-t': ti, type: 'button', title: sight ? 'Known by sight' : 'Can be sounded out' }, t.text);
+    const sight = c.sight.has(t.key) && t.units.some((u) => !c.known.has(u));
+    return h('button', { class: 'w ok' + (sight ? ' sight' : ''), type: 'button', title: sight ? 'Known by sight' : undefined }, text);
   }
-  const kids: (HTMLElement | string)[] = [];
+  const kids: (Node | string)[] = [];
+  const drawn = new Set<string>();
+  let at = 0;
   for (const a of t.aksharas) {
-    const s = t.text.slice(a.start, a.end);
-    if (a.units.some((u) => miss.has(u))) kids.push(h('span', { class: 'ak' }, s));
-    else kids.push(s);
+    if (a.start > at) kids.push(text.slice(at, a.start));
+    at = a.end;
+    const s = text.slice(a.start, a.end);
+    const u = a.units.find((x) => miss.has(x));
+    if (!u) kids.push(s);
+    else if (!shapes) kids.push(h('span', { class: 'ak' }, s));
+    // The e of "cake" is a letter the child can see; only the a gets the shape.
+    else if (drawn.has(u) && s.toLowerCase() === 'e') kids.push(s);
+    else {
+      drawn.add(u);
+      kids.push(shapeEl(shapes.get(u) ?? 0));
+    }
   }
-  // Characters outside any akshara (joiners) are kept so the word renders exactly.
-  const covered = t.aksharas.map((a) => t.text.slice(a.start, a.end)).join('');
-  if (covered !== t.text) return h('button', { class: 'w no', 'data-t': ti, type: 'button' }, h('span', { class: 'ak' }, t.text));
-  return h('button', { class: 'w no', 'data-t': ti, type: 'button', title: 'Has a sign not learned yet' }, ...kids);
+  if (at < text.length) kids.push(text.slice(at));
+  return h('button', { class: 'w no' + (shapes ? ' as-child' : '') + (latin ? '' : ' indic'), type: 'button', 'aria-label': `${text}, not yet` }, ...kids);
 }
 
 export interface PageOpts {
@@ -28,10 +39,12 @@ export interface PageOpts {
   first: number; // position of this page's first word in the book
   reading?: Set<number> | null; // listening mode: no predictions shown, missed words marked
   lifted?: Set<number>; // words that just became readable
+  shapes: Map<string, number> | null; // draw unknown spellings as shapes
 }
 
 export function pageEl(ctx: Ctx, segs: PageSeg[], o: PageOpts): HTMLElement {
   const p = h('div', { class: 'page-text', lang: ctx.lang });
+  const c = ctx.sets();
   let pos = o.first;
   for (const s of segs) {
     if (s.type < 0) {
@@ -42,9 +55,9 @@ export function pageEl(ctx: Ctx, segs: PageSeg[], o: PageOpts): HTMLElement {
     let el: HTMLElement;
     if (o.reading) {
       const missed = o.reading.has(pos);
-      el = h('button', { class: 'w read' + (missed ? ' missed' : ''), type: 'button', 'aria-pressed': String(missed), title: missed ? 'Marked as missed. Tap again to undo.' : 'Tap if this word is missed' }, t.text);
+      el = h('button', { class: 'w read' + (missed ? ' missed' : ''), type: 'button', 'aria-pressed': String(missed), title: missed ? 'Marked as missed. Tap again to undo.' : 'Tap if this word is missed' }, s.text);
     } else {
-      el = wordEl(ctx, t, s.type);
+      el = wordEl(t, s.text, c, ctx.lib.script.latin, o.shapes);
       if (o.lifted?.has(s.type)) el.classList.add('lifted');
     }
     el.dataset.t = String(s.type);
@@ -82,7 +95,7 @@ export function openWord(ctx: Ctx, ti: number) {
   const t = ctx.lib.types[ti];
   const c = ctx.sets();
   const miss = new Set(missingOf(t, c));
-  const sight = c.sight.has(t.text);
+  const sight = c.sight.has(t.key);
   const s = ctx.lib.script;
   const dlg = h('dialog', { class: 'sheet', 'aria-label': 'This word' });
   const close = () => {
@@ -107,7 +120,7 @@ export function openWord(ctx: Ctx, ti: number) {
       ? h(
           'div',
           { class: 'sheet-needs' },
-          h('p', null, needs.length === 1 ? `${ctx.child.name} can sound this word out after learning one more sign:` : `${ctx.child.name} needs ${needs.length} more signs for this word:`),
+          h('p', null, needs.length === 1 ? `${ctx.child.name} needs one more ${s.term[0]} for this word:` : `${ctx.child.name} needs ${needs.length} more ${s.term[1]} for this word:`),
           ...needs.map((u) =>
             h(
               'div',
@@ -115,18 +128,18 @@ export function openWord(ctx: Ctx, ti: number) {
               unitChip(ctx, u, { big: true }),
               h('span', { class: 'need-name' }, unitName(u, s)),
               h('button', {
-                class: 'btn',
+                class: 'btn teach',
                 type: 'button',
                 onclick: () => {
                   ctx.update(`Learned ${unitLabel(u, s)}`, (ch) => ch.known.push(u));
                   close();
                 },
-                text: 'Knows it now',
+                text: `Teach it`,
               }),
             ),
           ),
         )
-      : h('p', { class: 'sheet-ok' }, sight ? `${ctx.child.name} knows this word by sight.` : `${ctx.child.name} knows every sign in this word.`),
+      : h('p', { class: 'sheet-ok' }, sight ? `${ctx.child.name} knows this word by sight.` : `${ctx.child.name} can sound out this word.`),
     h(
       'div',
       { class: 'sheet-actions' },
@@ -135,12 +148,12 @@ export function openWord(ctx: Ctx, ti: number) {
         type: 'button',
         onclick: () => {
           ctx.update(sight ? `Removed sight word ${t.text}` : `Knows ${t.text} by sight`, (ch) => {
-            if (sight) ch.sight = ch.sight.filter((w) => w !== t.text);
-            else ch.sight.push(t.text);
+            if (sight) ch.sight = ch.sight.filter((w) => w !== t.key);
+            else ch.sight.push(t.key);
           });
           close();
         },
-        text: sight ? 'Not known by sight after all' : 'Knows this word by sight',
+        text: sight ? 'No longer known by sight' : `${ctx.child.name} knows the whole word by sight`,
       }),
     ),
   );

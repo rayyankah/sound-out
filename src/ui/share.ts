@@ -3,9 +3,9 @@
 import qrcode from 'qrcode-generator';
 import { h, toast } from './dom.ts';
 import type { Ctx } from '../ctx.ts';
-import type { Lang } from '../engine/scripts.ts';
-import { presetUnits } from '../engine/library.ts';
-import { newId, type ChildRecord } from '../state.ts';
+import { LANGS, SCRIPTS, type Lang } from '../engine/scripts.ts';
+import { presetSight, presetUnits } from '../engine/library.ts';
+import { newId, UNIT, type ChildRecord } from '../state.ts';
 
 interface Packed {
   v: 1;
@@ -13,7 +13,8 @@ interface Packed {
   n: string;
   a: string[]; // signs added to "End of Class 1"
   r: string[]; // signs taken away from it
-  s: string[]; // sight words
+  s: string[]; // sight words added to that stage
+  x?: string[]; // and taken away from it
 }
 
 const b64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -31,7 +32,8 @@ async function unsqueeze(bytes: Uint8Array): Promise<Uint8Array> {
 export async function packChild(ctx: Ctx): Promise<string> {
   const base = presetUnits(ctx.lib, 'class1');
   const known = new Set(ctx.child.known);
-  const p: Packed = { v: 1, l: ctx.lang, n: ctx.child.name, a: [...known].filter((u) => !base.has(u)), r: [...base].filter((u) => !known.has(u)), s: ctx.child.sight };
+  const sight = presetSight(ctx.lang, 'class1');
+  const p: Packed = { v: 1, l: ctx.lang, n: ctx.child.name, a: [...known].filter((u) => !base.has(u)), r: [...base].filter((u) => !known.has(u)), s: ctx.child.sight.filter((w) => !sight.includes(w)), x: sight.filter((w) => !ctx.child.sight.includes(w)) };
   const raw = new TextEncoder().encode(JSON.stringify(p));
   if (typeof CompressionStream === 'function') return 'z' + b64(await squeeze(raw, 'deflate-raw'));
   return 'j' + b64(raw);
@@ -43,18 +45,18 @@ export async function unpackChild(code: string): Promise<Packed | null> {
     if (code[0] === 'z') bytes = await unsqueeze(bytes);
     else if (code[0] !== 'j') return null;
     const p = JSON.parse(new TextDecoder().decode(bytes));
-    if (p?.v !== 1 || !['bn', 'hi', 'mr'].includes(p.l) || !Array.isArray(p.a) || !Array.isArray(p.r) || !Array.isArray(p.s)) return null;
-    const ok = (u: unknown) => typeof u === 'string' && /^[VCKMPJH]:/.test(u as string);
-    return { v: 1, l: p.l, n: String(p.n || 'A child').slice(0, 40), a: p.a.filter(ok).slice(0, 2000), r: p.r.filter(ok).slice(0, 2000), s: p.s.filter((w: unknown) => typeof w === 'string').slice(0, 2000) };
+    if (p?.v !== 1 || !LANGS.includes(p.l) || !Array.isArray(p.a) || !Array.isArray(p.r) || !Array.isArray(p.s)) return null;
+    const ok = (u: unknown) => typeof u === 'string' && UNIT.test(u as string);
+    return { v: 1, l: p.l, n: String(p.n || 'A child').slice(0, 40), a: p.a.filter(ok).slice(0, 2000), r: p.r.filter(ok).slice(0, 2000), s: p.s.filter((w: unknown) => typeof w === 'string').slice(0, 2000), x: Array.isArray(p.x) ? p.x.filter((w: unknown) => typeof w === 'string') : [] };
   } catch {
     return null;
   }
 }
 
-export function childFrom(p: Packed, base: Set<string>): ChildRecord {
+export function childFrom(p: Packed, base: Set<string>, sight: string[]): ChildRecord {
   const known = new Set([...base, ...p.a]);
   for (const u of p.r) known.delete(u);
-  return { id: newId(), name: p.n, sample: false, known: [...known], sight: p.s, history: [] };
+  return { id: newId(), name: p.n, sample: false, known: [...known], sight: [...sight.filter((w) => !p.x?.includes(w)), ...p.s], history: [] };
 }
 
 export function shareCard(ctx: Ctx): HTMLElement {
@@ -74,7 +76,7 @@ export function shareCard(ctx: Ctx): HTMLElement {
       h(
         'div',
         { class: 'share-text' },
-        h('p', { class: 'small' }, `Scan this with a phone, or send the link. It opens ${name}'s signs, sight words and shelf on that device. The link holds the list itself, including the name "${name}". Nothing is stored on a server.`),
+        h('p', { class: 'small' }, `Scan this with a phone, or send the link. It opens ${name}'s list and shelf there. The list, with the name "${name}", is inside the link itself and isn't stored on a server.`),
         input,
         h('div', { class: 'row' }, h('button', {
           class: 'btn ghost',
@@ -97,7 +99,7 @@ export function shareCard(ctx: Ctx): HTMLElement {
     'section',
     { class: 'card share' },
     h('h3', null, `Take ${name}'s list home`),
-    h('p', { class: 'muted small' }, `A parent, another teacher or a volunteer can open the same list on their own phone and find books for ${name} at home.`),
+    h('p', { class: 'muted small' }, `A parent or another teacher can open the same shelf on their own phone.`),
     h('button', { class: 'btn', type: 'button', onclick: make }, 'Make a link and a QR code'),
     out,
   );
@@ -113,8 +115,8 @@ export function importView(ctx: Ctx, code: string, open: (p: Packed) => void): H
     }
     box.replaceChildren(
       h('h2', null, `Open ${p.n}'s list on this device?`),
-      h('p', null, `It is a ${({ bn: 'Bangla', hi: 'Hindi', mr: 'Marathi' } as const)[p.l]} reading list. It will be added next to any children already on this device, and nothing else changes.`),
-      h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => open(p) }, `Open ${p.n}'s list`), h('a', { class: 'btn ghost', href: '#/look' }, 'No, thanks')),
+      h('p', null, `It is a ${SCRIPTS[p.l].language} reading list. It will be added beside any children already on this device.`),
+      h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => open(p) }, `Open ${p.n}'s list`), h('a', { class: 'btn ghost', href: '#/look' }, 'Cancel')),
     );
   });
   return box;

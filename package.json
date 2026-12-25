@@ -1,7 +1,7 @@
 {
   "name": "sound-out",
   "version": "1.0.0",
-  "description": "Sound Out: check any Bangla or Hindi children's book against the signs one child knows.",
+  "description": "Sound Out: see any children's book the way one child sees it, and find the one sound to teach next.",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -11,9 +11,11 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "library": "node scripts/build-library.ts",
+    "library": "node scripts/build-library.ts && node scripts/build-english.ts",
     "levels": "node scripts/fetch-levels.ts",
     "measure": "node scripts/measure.ts",
+    "english": "node scripts/build-english.ts",
+    "check-phonics": "node scripts/check-phonics.ts",
     "check-unicode": "node scripts/check-unicode.ts"
   },
   "devDependencies": {
@@ -23,12 +25,10 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@fontsource/andika": "^5.3.1",
     "@fontsource/noto-sans": "^5.2.0",
     "@fontsource/noto-sans-bengali": "^5.2.0",
     "@fontsource/noto-sans-devanagari": "^5.2.0",
-    "@fontsource/noto-serif": "^5.2.0",
-    "@fontsource/noto-serif-bengali": "^5.2.0",
-    "@fontsource/noto-serif-devanagari": "^5.2.0",
     "qrcode-generator": "^1.4.4"
   }
 }

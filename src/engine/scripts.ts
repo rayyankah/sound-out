@@ -1,13 +1,16 @@
-// What each supported script looks like in Unicode.
-// Indic blocks share one layout, so one table builder serves both scripts.
+// The five languages, and what each script looks like in Unicode.
+// The Indic blocks share one layout, so one table builder serves Bangla, Hindi and Marathi.
 
-export type Lang = 'bn' | 'hi' | 'mr';
-export const LANGS: Lang[] = ['bn', 'hi', 'mr'];
+export type Lang = 'en' | 'es' | 'hi' | 'bn' | 'mr';
+export const LANGS: Lang[] = ['en', 'es', 'hi', 'bn', 'mr'];
+export type IndicLang = 'hi' | 'bn' | 'mr';
 /** Languages that share a script. */
-export const scriptOf = (l: Lang): 'beng' | 'deva' => (l === 'bn' ? 'beng' : 'deva');
+export const scriptOf = (l: Lang): 'latin' | 'beng' | 'deva' => (l === 'en' || l === 'es' ? 'latin' : l === 'bn' ? 'beng' : 'deva');
 
 export interface ScriptInfo {
   lang: Lang;
+  latin: boolean; // English and Spanish: letters and spellings. Otherwise aksharas
+  term: [string, string]; // what one thing a child learns is called, one and many
   language: string; // English name of the language
   nativeName: string; // the language's own name
   base: number; // first code point of the Unicode block
@@ -36,7 +39,30 @@ function range(a: number, b: number): number[] {
   return out;
 }
 
-function build(lang: Lang): ScriptInfo {
+function latin(lang: 'en' | 'es'): ScriptInfo {
+  const none = new Set<number>();
+  return {
+    lang,
+    latin: true,
+    term: ['sound', 'sounds'],
+    language: { en: 'English', es: 'Spanish' }[lang],
+    nativeName: { en: 'English', es: 'Español' }[lang],
+    base: 0,
+    virama: '',
+    nukta: '',
+    ra: '',
+    ya: '',
+    consonants: none,
+    vowels: none,
+    signs: none,
+    marks: none,
+    hasYaPhala: false,
+    carrier: '',
+    words: { vowel: '', letter: '', sign: '', mark: '', joined: '' },
+  };
+}
+
+function build(lang: IndicLang): ScriptInfo {
   const deva = lang !== 'bn';
   const base = deva ? 0x0900 : 0x0980;
   const consonants = new Set(range(base + 0x15, base + 0x39));
@@ -69,6 +95,8 @@ function build(lang: Lang): ScriptInfo {
   for (const c of consonants) signs.delete(c);
   return {
     lang,
+    latin: false,
+    term: ['sign', 'signs'],
     language: { bn: 'Bangla', hi: 'Hindi', mr: 'Marathi' }[lang],
     nativeName: { bn: 'বাংলা', hi: 'हिन्दी', mr: 'मराठी' }[lang],
     base,
@@ -90,7 +118,7 @@ function build(lang: Lang): ScriptInfo {
   };
 }
 
-export const SCRIPTS: Record<Lang, ScriptInfo> = { bn: build('bn'), hi: build('hi'), mr: build('mr') };
+export const SCRIPTS: Record<Lang, ScriptInfo> = { en: latin('en'), es: latin('es'), hi: build('hi'), bn: build('bn'), mr: build('mr') };
 
 /** Characters that belong inside a word of this script. */
 export function isWordChar(ch: string, s: ScriptInfo): boolean {
@@ -107,15 +135,21 @@ export function isWordChar(ch: string, s: ScriptInfo): boolean {
   );
 }
 
-/** Which supported script a text is mostly written in, or null. Devanagari is reported as 'hi'. */
+/** Which of the five languages a text is mostly written in, or null. Devanagari is reported as 'hi'. */
 export function detectLang(text: string): Lang | null {
-  let bn = 0;
-  let hi = 0;
+  const n = { bn: 0, hi: 0, latin: 0 };
   for (const ch of text) {
     const o = ch.codePointAt(0)!;
-    if (o >= 0x0980 && o <= 0x09ff) bn++;
-    else if (o >= 0x0900 && o <= 0x097f && o !== 0x0964 && o !== 0x0965) hi++;
+    if (o >= 0x0980 && o <= 0x09ff) n.bn++;
+    else if (o >= 0x0900 && o <= 0x097f && o !== 0x0964 && o !== 0x0965) n.hi++;
+    else if (/[A-Za-zÀ-ÿ]/.test(ch)) n.latin++;
   }
-  if (bn === 0 && hi === 0) return null;
-  return bn >= hi ? 'bn' : 'hi';
+  if (!n.bn && !n.hi && !n.latin) return null;
+  if (n.bn > n.hi && n.bn >= n.latin) return 'bn';
+  if (n.hi >= n.latin && n.hi) return 'hi';
+  // English or Spanish: count small words that only one of them has.
+  const count = (re: RegExp) => (text.toLowerCase().match(re) || []).length;
+  const es = count(/[ñ¿¡áéíóú]/g) + count(/(?<![a-zà-ÿ])(el|la|los|las|un|una|de|que|en|y|es|con|por|su|del|al|mi)(?![a-zà-ÿ])/g);
+  const en = count(/(?<![a-zà-ÿ])(the|and|of|to|is|are|was|he|she|it|you|my|i|in|on|with|they|a)(?![a-zà-ÿ])/g);
+  return es > en ? 'es' : 'en';
 }

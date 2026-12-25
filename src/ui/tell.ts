@@ -1,8 +1,8 @@
 // Stop 1: tell Sound Out which signs the child knows.
 import { h, download, toast } from './dom.ts';
 import type { Ctx } from '../ctx.ts';
-import { PRESETS, presetUnits, baseUnits, checkOrder, chartRank } from '../engine/library.ts';
-import { unitKind, unitLabel, type UnitKind } from '../engine/segment.ts';
+import { PRESETS, presetSight, presetUnits, wordKey, baseUnits, checkOrder, chartRank } from '../engine/library.ts';
+import { unitKind, unitLabel, unitName, type UnitKind } from '../engine/segment.ts';
 import { exportChild, importChild, newId } from '../state.ts';
 import { unitChip } from './words.ts';
 
@@ -11,11 +11,16 @@ const GROUPS: { kind: UnitKind; title: string; native: (ctx: Ctx) => string }[] 
   { kind: 'letter', title: 'Letters', native: (c) => c.lib.script.words.letter },
   { kind: 'sign', title: 'Vowel signs', native: (c) => c.lib.script.words.sign },
   { kind: 'mark', title: 'Marks', native: (c) => c.lib.script.words.mark },
-  { kind: 'phala', title: 'Ra and ya signs', native: (c) => ({ bn: 'রেফ ও ফলা', hi: 'रेफ और र', mr: 'र्, ्र' }[c.lang]) },
+  { kind: 'phala', title: 'Ra and ya signs', native: (c) => (c.lang === 'bn' ? 'রেফ ও ফলা' : c.lang === 'hi' ? 'रेफ और र' : 'र्, ्र') },
+  { kind: 'pair', title: 'Letters that work together', native: () => '' },
+  { kind: 'team', title: 'Vowel spellings', native: () => '' },
+  { kind: 'blend', title: 'Blends', native: () => '' },
+  { kind: 'other', title: 'Letters with another sound', native: () => '' },
   { kind: 'joined', title: 'Joined letters', native: (c) => c.lib.script.words.joined },
 ];
 
 let showAllJoined = false;
+const long = (k: UnitKind) => k === 'joined' || k === 'other';
 
 export function tellView(ctx: Ctx): HTMLElement {
   const known = new Set(ctx.child.known);
@@ -34,19 +39,20 @@ export function tellView(ctx: Ctx): HTMLElement {
   const sections = GROUPS.map((g) => {
     let units = [...all].filter((u) => unitKind(u) === g.kind);
     // Order: letters and vowels in chart order, the rest by how often they appear in the books.
+    if (!units.length) return null;
     if (g.kind === 'vowel' || g.kind === 'letter' || g.kind === 'sign' || g.kind === 'mark') units.sort((a, b) => chartRank(lib.script, a) - chartRank(lib.script, b));
     else units.sort((a, b) => (lib.unitFreq.get(b) || 0) - (lib.unitFreq.get(a) || 0));
     const total = units.length;
     let shown = units;
-    if (g.kind === 'joined' && !showAllJoined) shown = units.slice(0, 40);
+    if (long(g.kind) && !showAllJoined) shown = units.slice(0, 40);
     const nKnown = units.filter((u) => known.has(u)).length;
     return h(
       'section',
       { class: 'sign-group' },
-      h('div', { class: 'group-head' }, h('h3', null, g.title, ' ', h('span', { class: 'native', lang: ctx.lang }, g.native(ctx))), h('span', { class: 'muted small' }, `${nKnown} of ${total} known`)),
-      g.kind === 'joined' ? h('p', { class: 'muted small' }, 'Most used first, counted in the books on this site.') : null,
-      h('div', { class: 'chips' }, ...shown.map((u) => unitChip(ctx, u, { known: known.has(u), onClick: () => toggle(u) }))),
-      g.kind === 'joined' && total > 40
+      h('div', { class: 'group-head' }, h('h3', null, g.title, ' ', lib.script.latin ? null : h('span', { class: 'native', lang: ctx.lang }, g.native(ctx))), h('span', { class: 'muted small' }, `${nKnown} of ${total} known`)),
+      long(g.kind) ? h('p', { class: 'muted small' }, 'Most used first.') : null,
+      h('div', { class: 'chips' }, ...shown.map((u) => unitChip(ctx, u, { known: known.has(u), onClick: () => toggle(u), label: g.kind === 'pair' || g.kind === 'team' || g.kind === 'other' ? unitName(u, lib.script).replace('as in ', '').replace('silent, ', 'silent: ') : undefined }))),
+      long(g.kind) && total > 40
         ? h('button', { class: 'btn ghost small-btn', type: 'button', onclick: () => ((showAllJoined = !showAllJoined), ctx.redraw()) }, showAllJoined ? 'Show the 40 most used' : `Show all ${total}`)
         : null,
     );
@@ -66,9 +72,9 @@ export function tellView(ctx: Ctx): HTMLElement {
     },
   });
 
-  const sightInput = h('input', { type: 'text', lang: ctx.lang, placeholder: { bn: 'যেমন: বন্ধু', hi: 'जैसे: क्या', mr: 'उदा.: मित्र' }[ctx.lang], 'aria-label': 'Add a sight word' }) as HTMLInputElement;
+  const sightInput = h('input', { type: 'text', lang: ctx.lang, placeholder: { en: 'because', es: 'hay', bn: 'বন্ধু', hi: 'क्या', mr: 'मित्र' }[ctx.lang], 'aria-label': 'Add a sight word' }) as HTMLInputElement;
   const addSight = () => {
-    const words = sightInput.value.normalize('NFC').split(/[\s,;।]+/).map((w) => w.trim()).filter(Boolean);
+    const words = wordKey(sightInput.value.normalize('NFC')).split(/[\s,;।]+/).map((w) => w.trim()).filter(Boolean);
     if (!words.length) return;
     ctx.update(`Knows ${words.join(', ')} by sight`, (c) => {
       for (const w of words) if (!c.sight.includes(w)) c.sight.push(w);
@@ -101,7 +107,7 @@ export function tellView(ctx: Ctx): HTMLElement {
       'section',
       { class: 'card tell-head' },
       h('h2', null, `What does ${name} know?`),
-      ctx.child.sample ? h('p', { class: 'note' }, `${name} is a made-up child for trying Sound Out. Change anything, or add your own child below.`) : null,
+      ctx.child.sample ? h('p', { class: 'note' }, `${name} is made up, so you can change anything here. To set up a real child, choose "Add a child".`) : null,
       h(
         'div',
         { class: 'tell-row' },
@@ -116,10 +122,10 @@ export function tellView(ctx: Ctx): HTMLElement {
               onchange: (e: Event) => {
                 const v = (e.target as HTMLSelectElement).value;
                 if (v === '__new') {
-                  const c = { id: newId(), name: 'New child', sample: false, known: [...presetUnits(lib, 'start')], sight: [], history: [] };
+                  const c = { id: newId(), name: 'New child', sample: false, known: [...presetUnits(lib, 'start')], sight: presetSight(ctx.lang, 'start'), history: [] };
                   ctx.store.children[ctx.lang].push(c);
                   ctx.store.active[ctx.lang] = c.id;
-                  ctx.update('Added a child, starting from "Just started"', () => {});
+                  ctx.update('Added', () => {});
                 } else {
                   ctx.store.active[ctx.lang] = v;
                   ctx.update('', () => {});
@@ -127,15 +133,15 @@ export function tellView(ctx: Ctx): HTMLElement {
               },
             },
             ...children.map((c) => h('option', { value: c.id, selected: c.id === ctx.child.id }, c.name + (c.sample ? ' (made up)' : ''))),
-            h('option', { value: '__new' }, '+ Add a child'),
+            h('option', { value: '__new' }, 'Add a child'),
           ),
         ),
       ),
-      h('p', { class: 'muted' }, `Start from a common point, then tap the signs to match ${name}. Or run the quick check with ${name} beside you.`),
+      h('p', { class: 'muted' }, `Pick the closest stage, then tap to correct it. With ${name} beside you, the quick check is faster.`),
       h(
         'div',
         { class: 'presets' },
-        ...PRESETS.map((p) =>
+        ...PRESETS[ctx.lang].map((p) =>
           h(
             'button',
             {
@@ -144,22 +150,23 @@ export function tellView(ctx: Ctx): HTMLElement {
               onclick: () =>
                 ctx.update(`Set to "${p.label}"`, (c) => {
                   c.known = [...presetUnits(lib, p.key)];
+                  if (ctx.lang === 'en') c.sight = presetSight(ctx.lang, p.key);
                 }),
             },
             h('strong', null, p.label),
             h('span', { class: 'muted small' }, p.note),
           ),
         ),
-        h('button', { class: 'preset primary', type: 'button', onclick: () => ctx.go('#/check') }, h('strong', null, 'Quick check'), h('span', { class: 'small' }, `Show ${name} one sign at a time and tap what happens`)),
+        h('button', { class: 'preset primary', type: 'button', onclick: () => ctx.go('#/check') }, h('strong', null, 'Quick check'), h('span', { class: 'small' }, `Show ${name} one ${lib.script.term[0]} at a time`)),
       ),
-      h('p', { class: 'count-line' }, h('strong', null, String(known.size)), ` signs known · ${ctx.child.sight.length} sight word${ctx.child.sight.length === 1 ? '' : 's'}`),
+      h('p', { class: 'count-line' }, h('strong', null, String(known.size)), ` ${lib.script.term[1]} known · ${ctx.child.sight.length} sight word${ctx.child.sight.length === 1 ? '' : 's'}`),
     ),
     ...sections,
     h(
       'section',
       { class: 'sign-group' },
       h('div', { class: 'group-head' }, h('h3', null, 'Words known by sight')),
-      h('p', { class: 'muted small' }, `Some words are learned whole before their signs. Words added here count as readable for ${name}.`),
+      h('p', { class: 'muted small' }, `Whole words ${name} recognises, like a name or "the". They count as readable.`),
       h('div', { class: 'sight-add' }, sightInput, h('button', { class: 'btn', type: 'button', onclick: addSight }, 'Add')),
       h(
         'div',
@@ -173,7 +180,7 @@ export function tellView(ctx: Ctx): HTMLElement {
       'section',
       { class: 'card keep' },
       h('h3', null, 'Keep this list'),
-      h('p', { class: 'muted small' }, `${name}'s list is saved in this browser only. Nothing is sent to a server. Save it as a file to move it to another device or to share it with a teacher.`),
+      h('p', { class: 'muted small' }, `${name}'s list is saved only in this browser. Save it as a file to move it to another device.`),
       h(
         'div',
         { class: 'row' },
@@ -202,7 +209,7 @@ export function checkView(ctx: Ctx, state: CheckState): HTMLElement {
     let n = 0;
     for (let i = state.log.length - 1; i >= 0; i--) {
       const [u, ok] = state.log[i];
-      if (unitKind(u) !== 'joined') break;
+      if (!['joined', 'other'].includes(unitKind(u))) break;
       if (ok) break;
       n++;
     }
@@ -214,13 +221,13 @@ export function checkView(ctx: Ctx, state: CheckState): HTMLElement {
       'div',
       { class: 'check card' },
       h('h2', null, 'Quick check'),
-      h('p', null, `Sit with ${name}. Sound Out shows one sign at a time, the ones met most often in books first. Ask ${name} to say it. Tap what happened. Vowel signs are shown on a letter, as they appear in words.`),
-      h('p', { class: 'muted' }, 'It stops by itself after five joined letters in a row are not known yet. You can stop at any time; what was tapped is kept.'),
+      h('p', null, `Sit with ${name}. You'll see one ${lib.script.term[0]} at a time, the most used first. Ask ${name} to say it, and tap what happened.`),
+      h('p', { class: 'muted' }, 'You can stop at any time and keep what you tapped.'),
       h(
         'div',
         { class: 'row' },
-        h('button', { class: 'btn', type: 'button', onclick: () => ((state.started = true), (state.onlyJoined = false), (state.order = null), ctx.redraw()) }, 'Check every sign'),
-        h('button', { class: 'btn ghost', type: 'button', onclick: () => ((state.started = true), (state.onlyJoined = true), (state.order = null), ctx.redraw()) }, 'Only joined letters and ra/ya signs'),
+        h('button', { class: 'btn', type: 'button', onclick: () => ((state.started = true), (state.onlyJoined = false), (state.order = null), ctx.redraw()) }, 'Start'),
+        lib.script.latin ? null : h('button', { class: 'btn ghost', type: 'button', onclick: () => ((state.started = true), (state.onlyJoined = true), (state.order = null), ctx.redraw()) }, 'Only joined letters'),
         h('button', { class: 'btn ghost', type: 'button', onclick: () => ctx.go('#/tell') }, 'Back'),
       ),
     );
@@ -230,7 +237,7 @@ export function checkView(ctx: Ctx, state: CheckState): HTMLElement {
       'div',
       { class: 'check card' },
       h('h2', null, 'Check finished'),
-      h('p', null, `${name} read ${state.yes.length} of the ${state.yes.length + state.no.length} signs shown.`),
+      h('p', null, `${name} read ${state.yes.length} of the ${state.yes.length + state.no.length} ${lib.script.term[1]} shown.`),
       h('button', { class: 'btn', type: 'button', onclick: finish }, `Save and see ${name}'s books`),
     );
   }
@@ -245,8 +252,9 @@ export function checkView(ctx: Ctx, state: CheckState): HTMLElement {
   return h(
     'div',
     { class: 'check card' },
-    h('p', { class: 'muted' }, `Sign ${state.i + 1} of up to ${order.length} · ${state.yes.length} read so far · it stops early after five joined letters in a row are not known`),
+    h('p', { class: 'muted' }, `${state.i + 1} of up to ${order.length} · ${state.yes.length} read so far`),
     h('div', { class: 'check-glyph', lang: ctx.lang }, unitLabel(u, lib.script)),
+    lib.script.latin && unitKind(u) !== 'letter' ? h('p', { class: 'center muted' }, `For you: ${unitName(u, lib.script)}`) : null,
     h('p', { class: 'center' }, `Can ${name} say this?`),
     h(
       'div',

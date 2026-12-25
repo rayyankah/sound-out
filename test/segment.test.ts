@@ -48,7 +48,9 @@ describe('tokenize', () => {
   it('detects the script', () => {
     expect(detectLang('আমার বাড়ি')).toBe('bn');
     expect(detectLang('मेरा घर')).toBe('hi');
-    expect(detectLang('Avgvi evwo')).toBe(null);
+    expect(detectLang('The cat sat on the mat.')).toBe('en');
+    expect(detectLang('El gato duerme en la casa.')).toBe('es');
+    expect(detectLang('12 34')).toBe(null);
   });
 });
 

@@ -3,9 +3,14 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, today } from './sources.ts';
-import { buildLibrary, bookStat, presetUnits, type Library, type Book, type RawLibrary } from '../src/engine/library.ts';
+import { buildLibrary, bookStat, planFor, chartOrder, presetSight, presetUnits, type Library, type Book, type RawLibrary } from '../src/engine/library.ts';
 import { unitKind } from '../src/engine/segment.ts';
+import { LANGS, SCRIPTS, type Lang } from '../src/engine/scripts.ts';
+import { englishKnows, loadEnglish } from '../src/engine/latin.ts';
 import { compare } from './check-unicode.ts';
+import { checkPhonics } from './check-phonics.ts';
+
+loadEnglish(JSON.parse(readFileSync(join(ROOT, 'public', 'data', 'en-words.json'), 'utf8')));
 
 const median = (xs: number[]) => {
   if (!xs.length) return NaN;
@@ -17,7 +22,7 @@ const pct = (x: number) => Math.round(x * 1000) / 10;
 
 function isJoined(u: string) {
   const k = unitKind(u);
-  return k === 'joined' || k === 'phala';
+  return ['joined', 'phala', 'blend', 'team', 'other'].includes(k);
 }
 
 function joinedShare(lib: Library, b: Book) {
@@ -40,11 +45,6 @@ function shuffled<T>(xs: T[], seed: number): T[] {
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
-}
-
-function orderChart(units: string[]) {
-  const rank = { vowel: 0, letter: 1, sign: 2, mark: 3, halant: 4, phala: 5, joined: 6 } as const;
-  return [...units].sort((a, b) => rank[unitKind(a)] - rank[unitKind(b)] || (a < b ? -1 : a > b ? 1 : 0));
 }
 
 function orderFreq(lib: Library, books: Book[]) {
@@ -89,20 +89,24 @@ function curve(lib: Library, order: string[], books: Book[], ks: number[]) {
   return out;
 }
 
-const results: any = { made: today(), languages: {} };
+// The child used in the comparisons, in words that fit after "a child".
+const INDIC = 'who knows every letter and vowel sign but no joined letters';
+const stage: Record<Lang, string> = { en: 'at the end of the first school year', es: 'who knows every letter but no blends', hi: INDIC, bn: INDIC, mr: INDIC };
+const results: any = { made: today(), stage, languages: {} };
 const md: string[] = ['# Measurements', '', `Made by \`npm run measure\` on ${results.made}. Engine: \`src/engine\`. Books: \`public/data\`.`, ''];
 
-for (const lang of ['bn', 'hi', 'mr'] as const) {
+for (const lang of LANGS) {
   const raw = JSON.parse(readFileSync(join(ROOT, 'public', 'data', `${lang}.json`), 'utf8')) as RawLibrary;
   const lib = buildLibrary(raw);
   const tokens = lib.books.reduce((n, b) => n + b.tokens.length, 0);
   const allJoined = lib.books.reduce((n, b) => n + b.tokens.filter((t) => lib.types[t].units.some(isJoined)).length, 0);
   const distinct = lib.units.filter(isJoined).length;
-  const class1 = { known: presetUnits(lib, 'class1'), sight: new Set<string>() };
+  const class1 = { known: presetUnits(lib, 'class1'), sight: new Set(presetSight(lang, 'class1')) };
   const r: any = { books: lib.books.length, words: tokens, joinedWordShare: pct(allJoined / tokens), distinctJoined: distinct, levels: {} };
-  const name = ({ bn: 'Bangla', hi: 'Hindi', mr: 'Marathi' } as const)[lang];
-  md.push(`## ${name}`, '', `${lib.books.length} books, ${tokens.toLocaleString('en')} words. ${pct(allJoined / tokens)}% of words have a joined letter or a ra/ya sign. ${distinct} different ones appear.`, '');
-  md.push('| Publisher level | Books | Median words | Words with a joined letter (median book) | Pages with one (median book) | End-of-Class-1 child can sound out (median book) | Books at 90%+ | Books at 95%+ |', '|---|---|---|---|---|---|---|---|');
+  const name = SCRIPTS[lang].language;
+  const harder = lang === 'en' ? 'a vowel team or a letter with a second sound' : lang === 'es' ? 'a blend' : 'a joined letter or a ra/ya sign';
+  md.push(`## ${name}`, '', `${lib.books.length} books, ${tokens.toLocaleString('en')} words. ${pct(allJoined / tokens)}% of words have ${harder}. ${distinct} different ones appear. The child below is one ${stage[lang]}.`, '');
+  md.push('| Publisher level | Books | Median words | Words with one of these (median book) | Pages with one (median book) | The child can sound out (median book) | Books at 90%+ | Books at 95%+ |', '|---|---|---|---|---|---|---|---|');
   for (const by of ['StoryWeaver', 'Global Storybooks']) {
     for (const L of ['1', '2', '3', '4', '5']) {
       const bs = lib.books.filter((b) => b.levelBy === by && b.level === L);
@@ -123,7 +127,7 @@ for (const lang of ['bn', 'hi', 'mr'] as const) {
   }
   const allShares = lib.books.map((b) => bookStat(lib, b, class1).share);
   r.class1Shelf = { at90: allShares.filter((s) => s >= 0.9).length, at95: allShares.filter((s) => s >= 0.95).length, of: lib.books.length };
-  md.push('', `For the same End-of-Class-1 child, ${r.class1Shelf.at90} of all ${lib.books.length} books are at 90% or more, and ${r.class1Shelf.at95} at 95% or more.`, '');
+  md.push('', `For the same child, ${r.class1Shelf.at90} of all ${lib.books.length} books are at 90% or more, and ${r.class1Shelf.at95} at 95% or more.`, '');
 
   // Teaching order, two-fold cross-validation on a fixed split.
   const ks = [10, 20, 30, 40, 50, 60, 80];
@@ -137,7 +141,7 @@ for (const lang of ['bn', 'hi', 'mr'] as const) {
   const curves: Record<string, Record<number, number>> = { chart: {}, frequency: {}, greedy: {} };
   for (const k of ks) for (const c of Object.keys(curves)) curves[c][k] = 0;
   for (const [train, test] of folds) {
-    const orders = { chart: orderChart(allUnits), frequency: orderFreq(lib, train), greedy: orderGreedy(lib, train) };
+    const orders = { chart: chartOrder(allUnits, lang), frequency: orderFreq(lib, train), greedy: orderGreedy(lib, train) };
     for (const [c, o] of Object.entries(orders)) {
       const cv = curve(lib, o, test, ks);
       for (const k of ks) curves[c][k] += cv[k] / folds.length;
@@ -145,21 +149,43 @@ for (const lang of ['bn', 'hi', 'mr'] as const) {
   }
   for (const c of Object.keys(curves)) for (const k of ks) curves[c][k] = Math.round(curves[c][k] * 10) / 10;
   r.teachingOrder = curves;
-  md.push('Teaching order: share of words a child can sound out after the first N signs (order learned on half the books, tested on the other half, averaged over both halves).', '');
+  md.push('Teaching order: share of words a child can sound out after the first N sounds or signs (order learned on half the books, tested on the other half, averaged over both halves).', '');
   md.push('| Order | ' + ks.join(' | ') + ' |', '|---|' + ks.map(() => '---').join('|') + '|');
-  md.push(`| Alphabet chart (vowels, letters, then signs, then joined letters) | ${ks.map((k) => curves.chart[k] + '%').join(' | ')} |`);
+  md.push(`| ${SCRIPTS[lang].latin ? 'School phonics order' : 'Alphabet chart, then joined letters'} | ${ks.map((k) => curves.chart[k] + '%').join(' | ')} |`);
   md.push(`| Most used first | ${ks.map((k) => curves.frequency[k] + '%').join(' | ')} |`);
   md.push(`| Greedy: unlock the most words next | ${ks.map((k) => curves.greedy[k] + '%').join(' | ')} |`);
-  md.push('', 'The greedy order is within a point or two of "most used first". The big difference is between the chart and either of them.', '');
+  md.push('', 'The greedy order is within a point or two of "most used first". The larger gap is between the usual teaching order and either of them.', '');
   // Outside check of the splitter against Unicode's own grapheme rules (details: npm run check-unicode).
-  const u = compare(lang);
-  r.unicodeCheck = { words: u.words, agreeWords: u.agreeWords, share: Math.floor(u.share * 10000) / 100, unicode: process.versions.unicode };
-  md.push(`Splitter check: our akshara boundaries match Unicode ${process.versions.unicode} grapheme clusters for ${u.agreeWords.toLocaleString('en')} of ${u.words.toLocaleString('en')} words (${r.unicodeCheck.share}%). Details in results/unicode-check.md.`, '');
+  if (lang === 'hi' || lang === 'bn' || lang === 'mr') {
+    const u = compare(lang);
+    r.unicodeCheck = { words: u.words, agreeWords: u.agreeWords, share: Math.floor(u.share * 10000) / 100, unicode: process.versions.unicode };
+    md.push(`Splitter check: our akshara boundaries match Unicode ${process.versions.unicode} grapheme clusters for ${u.agreeWords.toLocaleString('en')} of ${u.words.toLocaleString('en')} words (${r.unicodeCheck.share}%). Details in results/unicode-check.md.`, '');
+  } else if (lang === 'en') {
+    const listed = lib.books.reduce((n, b) => n + b.tokens.filter((t) => englishKnows(lib.types[t].key)).length, 0);
+    r.dictionary = { words: tokens, listed, share: pct(listed / tokens) };
+    r.phonicsCheck = checkPhonics();
+    const p = r.phonicsCheck;
+    md.push(`${pct(listed / tokens)}% of the words are split by their sounds in the CMU Pronouncing Dictionary. The rest, mostly names, are split by the common spelling rules.`, '');
+    md.push(`Outside check: ${p.pass} of the ${p.words} words that Letters and Sounds gives for Phases 2 to 4 can be sounded out by a child who knows the spellings of those phases, and ${p.later} of the ${p.laterWords} words it saves for Phase 5 can't. Details in results/phonics-check.md.`, '');
+  }
   // The simple alternative a teacher uses today: pick a book labelled Level 1.
-  const sw1 = lib.books.filter((b) => b.levelBy === 'StoryWeaver' && b.level === '1');
+  const sw1 = lib.books.filter((b) => b.level === '1');
   const ok1 = sw1.filter((b) => bookStat(lib, b, class1).share >= 0.9).length;
-  r.randomLevel1 = { books: sw1.length, at90: ok1 };
-  md.push(`For the End-of-Class-1 child, a StoryWeaver Level 1 book picked at random is at 90% or more ${ok1} times in ${sw1.length}. Every book on Sound Out's "easy now" and "with help" shelf is, by construction.`, '');
+  const shares = sw1.map((b) => bookStat(lib, b, class1).share);
+  // Names are hard to sound out and a teacher usually reads them aloud, so count again without them.
+  const noNames = sw1.map((b) => {
+    const ws = b.tokens.map((t) => lib.types[t]).filter((t) => !t.name);
+    return ws.filter((t) => class1.sight.has(t.key) || t.units.every((u) => class1.known.has(u))).length / ws.length;
+  });
+  r.level1 = { books: sw1.length, at90: ok1, median: pct(median(shares)), shares: shares.map(pct), medianNoNames: pct(median(noNames)), at90NoNames: noNames.filter((s) => s >= 0.9).length };
+  md.push(`Of the ${sw1.length} books labelled Level 1, ${ok1} are at 90% or more for this child, and the median is ${r.level1.median}%. Leaving out names: ${r.level1.at90NoNames} books, median ${r.level1.medianNoNames}%.`, '');
+  // How far away is each Level 1 book, and what changes for the same child a year later?
+  const plans = sw1.map((b) => planFor(lib, b, class1).length);
+  const later = { known: presetUnits(lib, 'class2'), sight: new Set(presetSight(lang, 'class2')) };
+  r.level1.planMedian = median(plans);
+  r.level1.within5 = plans.filter((n) => n <= 5).length;
+  r.level1.at90Later = sw1.filter((b) => bookStat(lib, b, later).share >= 0.9).length;
+  md.push(`To bring a Level 1 book to 90%, this child needs ${r.level1.planMedian} more sounds or signs (median). ${r.level1.within5} of the ${sw1.length} need five or fewer. At the next stage of the same programme, ${r.level1.at90Later} of the ${sw1.length} are at 90% or more.`, '');
   results.languages[lang] = r;
 }
 
