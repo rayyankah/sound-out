@@ -4,6 +4,8 @@
 
 Live: **https://rayyankah.github.io/sound-out/**. It runs in the browser without an account, works offline after the first visit, and keeps each child's list on the device.
 
+Video, 3 minutes: https://youtu.be/0xpQ8YWOU0Y
+
 Made for [ConstructEd 2026](https://constructed-2026.devpost.com/).
 
 ![A Level 1 book as a made-up first-year child sees it: the spellings the child hasn't learned are drawn as shapes](docs/look.png)
