@@ -190,7 +190,7 @@ function historyCard(ctx: Ctx): HTMLElement | null {
       ...hist
         .slice(-8)
         .reverse()
-        .map((x) => h('li', null, h('span', { class: 'muted' }, new Date(x.t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })), ' ', x.what, h('span', { class: 'muted' }, `: ${x.at90} books`))),
+        .map((x) => h('li', null, h('span', { class: 'muted' }, new Date(x.t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })), ' ', x.what, h('span', { class: 'muted' }, `: ${x.at90} ${x.at90 === 1 ? 'book' : 'books'}`))),
     ),
   );
 }
