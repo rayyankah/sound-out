@@ -1,6 +1,6 @@
 # Sound Out
 
-**See a children's book the way one child sees it, and find the one sound to teach next.**
+**Shows you a children's book the way one beginner sees it, with the spellings they haven't learned swapped for shapes, and tells you which sound to teach first.**
 
 Live: **https://rayyankah.github.io/sound-out/**. It runs in the browser without an account, works offline after the first visit, and keeps each child's list on the device.
 
@@ -65,7 +65,7 @@ A word can be sounded out when the child knows all of its parts or knows the who
 
 ## What it can't tell you yet
 
-- No child or teacher has used Sound Out.
+- So far it has been tested on books and word lists. A classroom comes next, and the plan is below.
 - "Can sound out" doesn't mean the child understands the word. The listening step measures real reading, one book at a time.
 - The English split follows American pronunciation.
 - The Spanish shelf has 36 books, and only 5 are labelled Level 1. Spanish has been checked with hand-picked words only.
@@ -77,7 +77,7 @@ A word can be sounded out when the child knows all of its parts or knows the who
 | 1. Done | 736 open books | How well Level 1 fits a first-year child, and the split against two outside standards | See above |
 | 2. Reader check | One fluent reader for each language, 60 random words | Words that are split wrongly | 58 of 60 are right |
 | 3. First use | A parent, a first-year teacher and a reading volunteer | Time to set up a child and find a book, and where they get stuck | Under five minutes without help |
-| 4. Two-week pilot | One teacher and ten children | In week A the teacher chooses books as usual, in week B from the shelf. Every reading is recorded with the listening step | More of week B's books land between 90% and 98% correct |
+| 4. Two-week pilot | One teacher and ten children | In week one the teacher picks books as usual, in week two from the shelf. Every reading is recorded with the listening step | More of the second week's books land between 90% and 98% correct |
 
 If step 4 shows no difference, the shelf isn't helping, and I would keep only the listening step and the practice card.
 

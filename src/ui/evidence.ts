@@ -124,7 +124,7 @@ export function evidenceView(ctx: Ctx): HTMLElement {
       h(
         'ul',
         null,
-        h('li', null, 'No child or teacher has used Sound Out yet. The README has a plan for a first test with one teacher and ten children over two weeks.'),
+        h('li', null, 'The numbers on this page come from books and word lists. The next step is a two-week test with one teacher and ten children, and the plan is in the README.'),
         h('li', null, `"Can sound out" means the child knows every ${term} in the word. It says nothing about whether the child knows what the word means.`),
         h('li', null, 'The 90% and 95% lines are the ones teachers use in running records. Researchers still argue about the exact numbers.'),
         ctx.lang === 'en' ? h('li', null, 'The English split follows American pronunciation, so a few words, such as "bath", may differ from how your class says them.') : null,
