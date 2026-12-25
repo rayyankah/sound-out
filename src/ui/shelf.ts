@@ -8,6 +8,13 @@ import { shareCard } from './share.ts';
 
 let filter: Band | 'all' = 'all';
 
+// A book without a cover shows the first written syllable of its title, so the row never looks broken.
+function firstLetter(title: string): string {
+  const seg = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
+  const first = seg ? seg.segment(title.trim())[Symbol.iterator]().next().value?.segment : undefined;
+  return first || title.trim().charAt(0);
+}
+
 function bar(share: number): SVGElement {
   const w = 160;
   const x = Math.max(0, Math.min(1, share)) * w;
@@ -96,7 +103,7 @@ export function shelfView(ctx: Ctx): HTMLElement {
     h(
       'li',
       { class: 'shelf-row' },
-      h('a', { class: 'shelf-cover', href: `#/look/${x.book.id}/1`, tabindex: -1, 'aria-hidden': 'true' }, coverEl(x.book, 'row-cover') || h('span', { class: 'no-cover' })),
+      h('a', { class: 'shelf-cover', href: `#/look/${x.book.id}/1`, tabindex: -1, 'aria-hidden': 'true' }, coverEl(x.book, 'row-cover') || h('span', { class: 'no-cover', lang: ctx.lang }, firstLetter(x.book.title))),
       h('a', { class: 'shelf-title', href: `#/look/${x.book.id}/1` }, h('span', { lang: ctx.lang }, x.book.title), x.book.englishTitle ? h('span', { class: 'shelf-en' }, x.book.englishTitle) : null),
       h('span', { class: 'shelf-level muted small' }, levelText(x.book)),
       h('span', { class: 'shelf-bar' }, bar(x.share), h('span', { class: 'shelf-pct' }, pct(x.share))),
@@ -143,19 +150,30 @@ export function shelfView(ctx: Ctx): HTMLElement {
 function historyCard(ctx: Ctx): HTMLElement | null {
   const hist = ctx.child.history.filter((x) => x.what);
   if (hist.length < 1) return null;
+  // The history is stored oldest first. The line starts at zero, so a small gain looks small,
+  // and the first and last dots carry their numbers.
   const pts = hist.slice(-30);
   const W = 520;
-  const H = 120;
+  const H = 90;
   const max = Math.max(...pts.map((p) => p.at90), 1);
   const step = pts.length > 1 ? W / (pts.length - 1) : 0;
-  const path = pts.map((p, i) => `${i ? 'L' : 'M'}${(i * step).toFixed(1)},${(H - (p.at90 / max) * (H - 10)).toFixed(1)}`).join(' ');
+  const y = (v: number) => H - (v / max) * (H - 24);
+  const path = pts.map((p, i) => `${i ? 'L' : 'M'}${(i * step).toFixed(1)},${y(p.at90).toFixed(1)}`).join(' ');
+  const label = (i: number) => svg('text', { x: i * step, y: y(pts[i].at90) - 10, class: 'spark-num', 'text-anchor': i === 0 ? 'start' : i === pts.length - 1 ? 'end' : 'middle' }, String(pts[i].at90));
   return h(
     'section',
     { class: 'card history' },
     h('h3', null, `${ctx.child.name}'s progress on this device`),
     h('p', { class: 'muted small' }, 'Books at 90% or more after each change.'),
-    pts.length > 1
-      ? svg('svg', { viewBox: `-6 -6 ${W + 12} ${H + 12}`, class: 'spark', role: 'img', 'aria-label': 'Books at 90% or more over time' }, svg('path', { d: path, class: 'spark-line' }), ...pts.map((p, i) => svg('circle', { cx: i * step, cy: H - (p.at90 / max) * (H - 10), r: 3.5, class: 'spark-dot' })))
+    pts.length > 2
+      ? svg(
+          'svg',
+          { viewBox: `-6 -6 ${W + 12} ${H + 12}`, class: 'spark', role: 'img', 'aria-label': `Books at 90% or more, from ${pts[0].at90} to ${pts[pts.length - 1].at90}` },
+          svg('path', { d: path, class: 'spark-line' }),
+          ...pts.map((p, i) => svg('circle', { cx: i * step, cy: y(p.at90), r: 4, class: 'spark-dot' })),
+          label(0),
+          label(pts.length - 1),
+        )
       : null,
     h(
       'ol',

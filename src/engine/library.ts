@@ -43,6 +43,7 @@ export interface WordType {
   units: string[];
   aksharas: Akshara[];
   count: number;
+  books: number; // how many different books use it
 }
 
 export interface Library {
@@ -84,7 +85,7 @@ function addText(lib: Library, text: string): { segs: PageSeg[]; tokens: number[
       const aksharas = segmentWord(seg.text, lib.script);
       const units = [...new Set(aksharas.flatMap((a) => a.units))];
       idx = lib.types.length;
-      lib.types.push({ text: seg.text, units, aksharas, count: 0 });
+      lib.types.push({ text: seg.text, units, aksharas, count: 0, books: 0 });
       lib.typeIndex.set(seg.text, idx);
     }
     segs.push({ text: seg.text, type: idx });
@@ -115,7 +116,10 @@ export function buildLibrary(raw: RawLibrary): Library {
     if (tokens.length === 0) continue;
     lib.books.push({ ...rb, pageSegs, tokens });
   }
-  for (const b of lib.books) for (const t of b.tokens) lib.types[t].count++;
+  for (const b of lib.books) {
+    for (const t of b.tokens) lib.types[t].count++;
+    for (const t of new Set(b.tokens)) lib.types[t].books++;
+  }
   for (const t of lib.types) for (const u of t.units) lib.unitFreq.set(u, (lib.unitFreq.get(u) || 0) + t.count);
   lib.units = [...lib.unitFreq.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map((x) => x[0]);
   return lib;
@@ -290,12 +294,15 @@ export function runningRecord(lib: Library, book: Book, c: Child, tokens: number
   return { total, correct, accuracy: total ? correct / total : 0, predicted: total ? predictedOk / total : 0, learned, doubtful, missedWords };
 }
 
-/** Real words from the library that need this sign and nothing else she doesn't know. */
+/**
+ * Real words from the library that need this sign and nothing else the child doesn't know.
+ * Words used in many books come first, so a name from one story doesn't crowd out common words.
+ */
 export function practiceWords(lib: Library, c: Child, unit: string, n = 10): string[] {
   const known = new Set(c.known);
   known.add(unit);
   const cand = lib.types.filter((t) => t.units.includes(unit) && t.units.every((u) => known.has(u)) && t.text.length > 1);
-  cand.sort((a, b) => b.count - a.count || a.text.length - b.text.length || (a.text < b.text ? -1 : 1));
+  cand.sort((a, b) => b.books - a.books || b.count - a.count || a.text.length - b.text.length || (a.text < b.text ? -1 : 1));
   return cand.slice(0, n).map((t) => t.text);
 }
 
@@ -340,7 +347,12 @@ export function practiceSentences(lib: Library, c: Child, unit: string, n = 3): 
     }
   }
   out.sort((a, b) => a.text.length - b.text.length || (a.text < b.text ? -1 : 1));
-  return out.slice(0, n);
+  // Shortest first, but from different books where possible, so the card isn't three lines of one story.
+  const pick: PracticeSentence[] = [];
+  const used = new Set<string>();
+  for (const s of out) if (pick.length < n && !used.has(s.bookId)) (pick.push(s), used.add(s.bookId));
+  for (const s of out) if (pick.length < n && !pick.includes(s)) pick.push(s);
+  return pick;
 }
 
 // The letters, vowel signs and marks on a school alphabet chart, in chart order.
